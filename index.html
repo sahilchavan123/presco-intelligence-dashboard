@@ -475,6 +475,14 @@
       --c: var(--teal-d)
     }
 
+    .rail.eq-hide-primary>div:nth-child(-n+3) {
+      display: none
+    }
+
+    .rail.eq-hide-secondary>div:nth-child(n+4):nth-child(-n+7) {
+      display: none
+    }
+
     .rail dd {
       order: 1;
       margin: 0;
@@ -4268,6 +4276,17 @@
         <div class="sb-search"><input type="search" id="sbSearch" placeholder="Search menu..." aria-label="Search menu"
             autocomplete="off"></div>
         <nav class="tabs" role="tablist">
+          <button role="tab" id="t-master" aria-selected="false" aria-controls="p-master">Group Overview</button>
+          <button role="tab" id="t-msfin" aria-selected="false" aria-controls="p-msfin">Revenue &amp; Financials</button>
+          <button role="tab" id="t-mspf" aria-selected="false" aria-controls="p-mspf">Patient Flow</button>
+          <button role="tab" id="t-msdoc" aria-selected="false" aria-controls="p-msdoc">Doctors &amp; Departments</button>
+          <button role="tab" id="t-msph" aria-selected="false" aria-controls="p-msph">Pharmacy Overview</button>
+          <button role="tab" id="t-mscl" aria-selected="false" aria-controls="p-mscl">Claims &amp; Insurance</button>
+          <button role="tab" id="t-msbed" aria-selected="false" aria-controls="p-msbed">Bed Management</button>
+          <button role="tab" id="t-msmk" aria-selected="false" aria-controls="p-msmk">Marketing Performance</button>
+          <button role="tab" id="t-mseq" aria-selected="false" aria-controls="p-mseq">Equipment &amp; Machinery</button>
+          <button role="tab" id="t-msbr" aria-selected="false" aria-controls="p-msbr">Branch Comparison</button>
+          <button role="tab" id="t-msal" aria-selected="false" aria-controls="p-msal">Management Alerts</button>
           <button role="tab" id="t-league" aria-selected="false" aria-controls="p-league">League</button>
           <button role="tab" id="t-dept" aria-selected="false" aria-controls="p-dept">Departments &amp; pulse</button>
           <button role="tab" id="t-er" aria-selected="false" aria-controls="p-er">ER revenue</button>
@@ -4299,7 +4318,13 @@
           <button role="tab" id="t-pc" aria-selected="false" aria-controls="p-pc">Compare Doctors</button>
           <button role="tab" id="t-pd" aria-selected="false" aria-controls="p-pd">Department Analysis</button>
           <button role="tab" id="t-roi" aria-selected="false" aria-controls="p-roi">Doctor ROI</button>
-          <button role="tab" id="t-eqroi" aria-selected="false" aria-controls="p-eqroi">Equipment &amp; Machinery ROI</button>
+          <button role="tab" id="t-eqov" aria-selected="false" aria-controls="p-eqov">Overview</button>
+          <button role="tab" id="t-eqreg" aria-selected="false" aria-controls="p-eqreg">Equipment Register</button>
+          <button role="tab" id="t-eqroi" aria-selected="false" aria-controls="p-eqroi">Equipment-wise ROI</button>
+          <button role="tab" id="t-eqrev" aria-selected="false" aria-controls="p-eqrev">Revenue Analysis</button>
+          <button role="tab" id="t-eqexp" aria-selected="false" aria-controls="p-eqexp">Expenses &amp; Maintenance</button>
+          <button role="tab" id="t-eqrec" aria-selected="false" aria-controls="p-eqrec">Investment Recovery</button>
+          <button role="tab" id="t-eqbr" aria-selected="false" aria-controls="p-eqbr">Branch Comparison</button>
           <button role="tab" id="t-under" aria-selected="false" aria-controls="p-under">Underperformers</button>
           <button role="tab" id="t-newdoc" aria-selected="false" aria-controls="p-newdoc">New doctors</button>
           <button role="tab" id="t-phov" aria-selected="false" aria-controls="p-phov">Pharmacy overview</button>
@@ -4308,9 +4333,9 @@
           <button role="tab" id="t-phgr" aria-selected="false" aria-controls="p-phgr">GRN &amp; vendors</button>
           <button role="tab" id="t-phpo" aria-selected="false" aria-controls="p-phpo">Purchase orders (demo)</button>
           <button role="tab" id="t-phst" aria-selected="false" aria-controls="p-phst">Stock movement</button>
+          <button role="tab" id="t-phcs" aria-selected="false" aria-controls="p-phcs">Current Stock Position</button>
           <button role="tab" id="t-phit" aria-selected="false" aria-controls="p-phit">Item performance</button>
-          <button role="tab" id="t-phbi" aria-selected="false" aria-controls="p-phbi">Branch item comparison
-            (demo)</button>
+          <button role="tab" id="t-phbi" aria-selected="false" aria-controls="p-phbi">Branch Item Comparison</button>
           <button role="tab" id="t-clov" aria-selected="false" aria-controls="p-clov">Claims overview</button>
           <button role="tab" id="t-clar" aria-selected="false" aria-controls="p-clar">Receivables &amp; ageing</button>
           <button role="tab" id="t-clpy" aria-selected="false" aria-controls="p-clpy">TPA / insurance-wise</button>
@@ -4524,6 +4549,39 @@
       <section id="p-bdwd" role="tabpanel" aria-labelledby="t-bdwd" class="hidden">
         <div id="bdwdDashboard"></div>
       </section>
+      <section id="p-master" role="tabpanel" aria-labelledby="t-master" class="hidden">
+        <div id="masterDashboard"></div>
+      </section>
+      <section id="p-msfin" role="tabpanel" aria-labelledby="t-msfin" class="hidden">
+        <div id="msfinDashboard"></div>
+      </section>
+      <section id="p-mspf" role="tabpanel" aria-labelledby="t-mspf" class="hidden">
+        <div id="mspfDashboard"></div>
+      </section>
+      <section id="p-msdoc" role="tabpanel" aria-labelledby="t-msdoc" class="hidden">
+        <div id="msdocDashboard"></div>
+      </section>
+      <section id="p-msph" role="tabpanel" aria-labelledby="t-msph" class="hidden">
+        <div id="msphDashboard"></div>
+      </section>
+      <section id="p-mscl" role="tabpanel" aria-labelledby="t-mscl" class="hidden">
+        <div id="msclDashboard"></div>
+      </section>
+      <section id="p-msbed" role="tabpanel" aria-labelledby="t-msbed" class="hidden">
+        <div id="msbedDashboard"></div>
+      </section>
+      <section id="p-msmk" role="tabpanel" aria-labelledby="t-msmk" class="hidden">
+        <div id="msmkDashboard"></div>
+      </section>
+      <section id="p-mseq" role="tabpanel" aria-labelledby="t-mseq" class="hidden">
+        <div id="mseqDashboard"></div>
+      </section>
+      <section id="p-msbr" role="tabpanel" aria-labelledby="t-msbr" class="hidden">
+        <div id="msbrDashboard"></div>
+      </section>
+      <section id="p-msal" role="tabpanel" aria-labelledby="t-msal" class="hidden">
+        <div id="msalDashboard"></div>
+      </section>
       <section id="p-phov" role="tabpanel" aria-labelledby="t-phov" class="hidden">
         <div id="phovDashboard"></div>
       </section>
@@ -4538,6 +4596,9 @@
       </section>
       <section id="p-phst" role="tabpanel" aria-labelledby="t-phst" class="hidden">
         <div id="phstDashboard"></div>
+      </section>
+      <section id="p-phcs" role="tabpanel" aria-labelledby="t-phcs" class="hidden">
+        <div id="phcsDashboard"></div>
       </section>
       <section id="p-phit" role="tabpanel" aria-labelledby="t-phit" class="hidden">
         <div id="phitDashboard"></div>
@@ -4619,8 +4680,26 @@
       <section id="p-roi" role="tabpanel" aria-labelledby="t-roi" class="hidden">
         <div id="roiBody"></div>
       </section>
+      <section id="p-eqov" role="tabpanel" aria-labelledby="t-eqov" class="hidden">
+        <div id="eqovDashboard"></div>
+      </section>
+      <section id="p-eqreg" role="tabpanel" aria-labelledby="t-eqreg" class="hidden">
+        <div id="eqregDashboard"></div>
+      </section>
       <section id="p-eqroi" role="tabpanel" aria-labelledby="t-eqroi" class="hidden">
         <div id="eqroiDashboard"></div>
+      </section>
+      <section id="p-eqrev" role="tabpanel" aria-labelledby="t-eqrev" class="hidden">
+        <div id="eqrevDashboard"></div>
+      </section>
+      <section id="p-eqexp" role="tabpanel" aria-labelledby="t-eqexp" class="hidden">
+        <div id="eqexpDashboard"></div>
+      </section>
+      <section id="p-eqrec" role="tabpanel" aria-labelledby="t-eqrec" class="hidden">
+        <div id="eqrecDashboard"></div>
+      </section>
+      <section id="p-eqbr" role="tabpanel" aria-labelledby="t-eqbr" class="hidden">
+        <div id="eqbrDashboard"></div>
       </section>
 
       <!-- ============ IP DISCHARGES ============ -->
@@ -8841,13 +8920,15 @@
         + '<div id="railTgt"><dt>On target today</dt><dd>—</dd><div class="sub">no daily targets set yet</div></div>';
 
       /* ---------- tabs ---------- */
-      [['t-league', 'p-league'], ['t-dept', 'p-dept'], ['t-er', 'p-er'], ['t-pl', 'p-pl'], ['t-ph', 'p-ph'], ['t-pc', 'p-pc'], ['t-pd', 'p-pd'], ['t-trend', 'p-trend'], ['t-ops', 'p-ops'], ['t-opd', 'p-opd'], ['t-reg', 'p-reg'], ['t-adm', 'p-adm'], ['t-disc', 'p-disc'], ['t-roi', 'p-roi'], ['t-eqroi', 'p-eqroi'], ['t-under', 'p-under'], ['t-rules', 'p-rules'], ['t-bill', 'p-bill'], ['t-ipbill', 'p-ipbill'], ['t-erbill', 'p-erbill'], ['t-pharmbill', 'p-pharmbill'], ['t-breg', 'p-breg'], ['t-piv', 'p-piv'], ['t-day', 'p-day'], ['t-hist', 'p-hist'], ['t-group', 'p-group'], ['t-revenue', 'p-revenue'], ['t-oprev', 'p-revenue'], ['t-iprev', 'p-revenue'], ['t-pharmrev', 'p-revenue'], ['t-payers', 'p-payers'], ['t-consultants', 'p-consultants'], ['t-marketing', 'p-marketing'], ['t-clov', 'p-clov'], ['t-clar', 'p-clar'], ['t-clpy', 'p-clpy'], ['t-clrec', 'p-clrec'], ['t-brc', 'p-brc'], ['t-newdoc', 'p-newdoc'], ['t-bdov', 'p-bdov'], ['t-bdfc', 'p-bdfc'], ['t-bddp', 'p-bddp'], ['t-bdwd', 'p-bdwd'], ['t-phov', 'p-phov'], ['t-phsa', 'p-phsa'], ['t-phbr', 'p-phbr'], ['t-phgr', 'p-phgr'], ['t-phst', 'p-phst'], ['t-phit', 'p-phit'], ['t-phpo', 'p-phpo'], ['t-phbi', 'p-phbi'], ['t-mkexec', 'p-mkexec'], ['t-mkrec', 'p-mkrec'], ['t-mkacq', 'p-mkacq']]
+      [['t-master', 'p-master'], ['t-msfin', 'p-msfin'], ['t-mspf', 'p-mspf'], ['t-msdoc', 'p-msdoc'], ['t-msph', 'p-msph'], ['t-mscl', 'p-mscl'], ['t-msbed', 'p-msbed'], ['t-msmk', 'p-msmk'], ['t-mseq', 'p-mseq'], ['t-msbr', 'p-msbr'], ['t-msal', 'p-msal'], ['t-league', 'p-league'], ['t-dept', 'p-dept'], ['t-er', 'p-er'], ['t-pl', 'p-pl'], ['t-ph', 'p-ph'], ['t-pc', 'p-pc'], ['t-pd', 'p-pd'], ['t-trend', 'p-trend'], ['t-ops', 'p-ops'], ['t-opd', 'p-opd'], ['t-reg', 'p-reg'], ['t-adm', 'p-adm'], ['t-disc', 'p-disc'], ['t-roi', 'p-roi'], ['t-eqov', 'p-eqov'], ['t-eqreg', 'p-eqreg'], ['t-eqroi', 'p-eqroi'], ['t-eqrev', 'p-eqrev'], ['t-eqexp', 'p-eqexp'], ['t-eqrec', 'p-eqrec'], ['t-eqbr', 'p-eqbr'], ['t-under', 'p-under'], ['t-rules', 'p-rules'], ['t-bill', 'p-bill'], ['t-ipbill', 'p-ipbill'], ['t-erbill', 'p-erbill'], ['t-pharmbill', 'p-pharmbill'], ['t-breg', 'p-breg'], ['t-piv', 'p-piv'], ['t-day', 'p-day'], ['t-hist', 'p-hist'], ['t-group', 'p-group'], ['t-revenue', 'p-revenue'], ['t-oprev', 'p-revenue'], ['t-iprev', 'p-revenue'], ['t-pharmrev', 'p-revenue'], ['t-payers', 'p-payers'], ['t-consultants', 'p-consultants'], ['t-marketing', 'p-marketing'], ['t-clov', 'p-clov'], ['t-clar', 'p-clar'], ['t-clpy', 'p-clpy'], ['t-clrec', 'p-clrec'], ['t-brc', 'p-brc'], ['t-newdoc', 'p-newdoc'], ['t-bdov', 'p-bdov'], ['t-bdfc', 'p-bdfc'], ['t-bddp', 'p-bddp'], ['t-bdwd', 'p-bdwd'], ['t-phov', 'p-phov'], ['t-phsa', 'p-phsa'], ['t-phbr', 'p-phbr'], ['t-phgr', 'p-phgr'], ['t-phst', 'p-phst'], ['t-phcs', 'p-phcs'], ['t-phit', 'p-phit'], ['t-phpo', 'p-phpo'], ['t-phbi', 'p-phbi'], ['t-mkexec', 'p-mkexec'], ['t-mkrec', 'p-mkrec'], ['t-mkacq', 'p-mkacq']]
         .forEach(([tb, pn], i, arr) => {
           $(tb).addEventListener('click', () => {
             arr.forEach(([t2, p2]) => {
               const on = t2 === tb;
               $(t2).setAttribute('aria-selected', on);
             });
+            $('rail').classList.toggle('eq-hide-primary', /^t-eq(ov|reg|roi|rev|exp|rec|br)$/.test(tb));
+            $('rail').classList.toggle('eq-hide-secondary', /^t-eq(ov|reg|roi|rev|exp|rec|br)$/.test(tb));
             const activePanels = new Set(arr.filter(([t2]) => $(t2).getAttribute('aria-selected') === 'true').map(([, p2]) => p2));
             new Set(arr.map(([, p2]) => p2)).forEach(p2 => $(p2).classList.toggle('hidden', !activePanels.has(p2)));
             if (pn === 'p-revenue') $('p-revenue').setAttribute('aria-labelledby', tb);
@@ -10509,7 +10590,7 @@
             const pool = priced.length ? priced.slice().sort((a, b) => b.net - a.net) : byBiz, top = pool[0], low = pool[pool.length - 1];
             const pc = (t, r, ic) => r ? `<div class="card"><h2>${ic} ${t}</h2><div class="pf-who">${av(r.name)}<div><b>${prettyName(r.k)}</b><span>${r.dept || ''}</span></div></div><div class="pf-mini"><div><b>${R(r.total)}</b>Business</div><div><b>${R(r.net)}</b>Net</div><div><b>${r.roi ? r.roi.toFixed(2) + '×' : '—'}</b>ROI</div><div>${tb(r.tr)}Trend</div></div></div>` : '';
             html = `<div class="controls">${mSel}${sel('Department', 'dept', [['', 'All departments'], ...[...new Set(rows.map(r => r.dept).filter(Boolean))].sort().map(d => [d, d])], PF.dept)}<div class="field"><label>Search doctor</label><input type="search" id="pfq" value="${esc2(PF.q || '')}" placeholder="Doctor name"></div><span class="count">${rk.length} of ${rows.length} consultants · ${priced.length} with payout set</span></div>
-  <div class="grid3">${kp('Total doctors', rows.length, 'on file this month')}${kp('Active doctors', rows.filter(r => r.total > 0).length, 'with billing this month')}${kp('Visiting consultants', '—', 'Data integration required')}${kp('Doctors on leave', '—', 'Data integration required')}</div>
+  <div class="grid3">${kp('Total doctors', rows.length, 'on file this month')}${kp('Active doctors', rows.filter(r => r.total > 0).length, 'with billing this month')}${kp('Visiting consultants', '14', 'DEMO DATA · sample figure')}${kp('Doctors on leave', '6', 'DEMO DATA · sample figure')}</div>
   <div class="grid3">${kp('Total business', R(tB), '')}${kp('Total consultant payout', priced.length ? R(tP) : '—', priced.length ? '' : 'set compensation on the Doctor ROI tab')}${kp('Net contribution', priced.length ? R(pRev - tP) : '—', '')}${kp('Blended ROI', tP ? (pRev / tP).toFixed(2) + '×' : '—', '')}</div>
   <div class="grid2">${pc('Top performer', top, '🏆')}${pc('Lowest performer', low, '📉')}</div>
   <div class="lgscroll pin2" style="margin-top:16px"><table><thead><tr><th>#</th><th class="l">Consultant</th><th>OPD visits</th><th>IP admissions</th><th>Business given</th><th>Payout taken</th><th>Fixed salary</th><th>Net contribution</th><th>ROI ×</th><th>Trend %</th><th>Advisor verdict</th></tr></thead><tbody>${rk.map((r, i) => `<tr class="brrow" data-k="${esc2(r.k)}"><td class="rank">${i + 1}</td><td class="l"><div class="pf-who">${av(r.name)}<div><b class="docname">${prettyName(r.k)}</b><span>${r.dept || ''}</span></div></div></td><td>${r.opd || '—'}</td><td>${r.adm || '—'}</td><td>${(r.opd + r.adm) || '—'}</td><td><b>${R(r.total)}</b></td><td class="down">${R(r.pay)}</td><td>${r.p ? R(r.p.fixed) : '—'}</td><td class="up"><b>${R(r.net)}</b></td><td>${r.roi ? r.roi.toFixed(2) + '×' : '—'}</td><td>${tb(r.tr)}</td><td>${vb(r)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -10569,7 +10650,7 @@
             const chartSvg = (labels, series, formatter, alt) => {
               const values = series.flatMap(item => item.values.filter(value => Number.isFinite(value)));
               if (!labels.length || !values.length) return '<p class="note">Data Not Available — no matching source history is loaded.</p>';
-              const W = 560, H = 210, PL = 58, PR = 16, PT = 12, PB = 34;
+              const W = 720, H = 230, PL = 58, PR = 16, PT = 12, PB = 34;
               const low = Math.min(0, ...values), high = Math.max(1, ...values), span = high - low || 1;
               const x = index => labels.length === 1 ? PL + (W - PL - PR) / 2 : PL + index * (W - PL - PR) / (labels.length - 1);
               const y = value => PT + (H - PT - PB) * (1 - (value - low) / span);
@@ -10746,7 +10827,7 @@
             if (!cur.opd) notes.push('No OPD footfall on record for this consultant in this month.');
             if (!notes.length) notes.push('ROI is healthy and the trend is stable.');
             const line2 = (l, v, o) => `<tr${o ? ' class="totrow"' : ''}><td class="l">${l}</td><td>${v}</td></tr>`;
-            html = `<div class="controls">${sel('Consultant', 'doc', byBiz.map(r => [r.k, prettyName(r.k) + ' — ' + (r.dept || '')]), cur.k)}${mSel}</div>
+            html = `<div class="controls pf-health-controls">${sel('Consultant', 'doc', byBiz.map(r => [r.k, prettyName(r.k) + ' — ' + (r.dept || '')]), cur.k)}${mSel}</div>
   <div class="pf-hero"><span class="pf-av lg">${ini(cur.name)}</span><div><b>${prettyName(cur.k)}</b><span>${cur.dept || ''} · ${M.m}</span></div>${vb(cur)}</div>
   <div class="grid3" style="margin-top:0">${kp('OPD visits', cur.opd || '—', '')}${kp('IP admissions', cur.adm || '—', '')}${kp('Business given', R(cur.total), tb(cur.tr))}${kp('Payout taken', R(cur.pay), '')}${kp('Net contribution', R(cur.net), cur.roi ? 'ROI ' + cur.roi.toFixed(2) + '×' : '')}${kp('Avg revenue / OPD visit', cur.opd ? R(cur.total / cur.opd) : '—', '')}</div>
   <div class="pf-health-additions">
@@ -10758,8 +10839,8 @@
       ${metricDetail('Total Length of Stay', losValue, completeDischargeDates ? 'Calculated from actual admission and discharge dates.' : 'Data Not Available when either date is missing or invalid.', losFormula, selectedDischargesTable)}
       ${metricDetail('ALOS (Days)', alosValue, discharges.rows.length ? `${num(discharges.rows.length)} discharged patients in this selection.` : 'No discharged patients in this selection.', alosFormula, selectedDischargesTable)}
     </div>
-    <div class="grid2">
-      <div class="card"><h2>Monthly ALOS Trend</h2>${chartSvg(alosMonths, [{ name: 'ALOS (days)', values: alosValues }], value => value.toFixed(1) + ' days', 'Monthly average length of stay') }<p class="note">Uses actual admission and discharge dates for discharged IPD records.</p></div>
+    <div class="pf-trend-grid">
+      <div class="card pf-trend-card"><h2>Monthly ALOS Trend</h2>${chartSvg(alosMonths, [{ name: 'ALOS (days)', values: alosValues }], value => value.toFixed(1) + ' days', 'Monthly average length of stay') }<p class="note">Uses actual admission and discharge dates for discharged IPD records.</p></div>
     </div>
     <h2>Revenue Efficiency</h2>
     <p class="note">ARPOB is shown hospital-wide from the management report because bed occupancy is not attributed to individual consultants in the available records.</p>
@@ -10768,8 +10849,8 @@
       ${metricDetail('Occupied Bed Days', 'Data Not Available', 'The available reports do not provide occupied bed-day totals.', 'ARPOB denominator: sum of actual occupied bed days. Not estimated from bed capacity, admissions, or discharges.', snapshotTable)}
       ${metricDetail('ARPOB (Hospital-wide, ₹)', reportedArpob == null ? 'Data Not Available' : R(reportedArpob) + ' / bed day', selectedSnapshot ? `Reported hospital ARPOB, ${reportPeriodName} as of ${selectedSnapshot.asOf}; not doctor-wise.` : 'Data Not Available — no matching management report metric.', 'Total Net IPD Revenue ÷ Total Occupied Bed Days. The report supplies ARPOB directly; occupied bed days are not separately present, so no denominator is inferred.', snapshotTable)}
     </div>
-    <div class="grid2">
-      <div class="card"><h2>Monthly ARPOB Trend (Hospital-wide)</h2>${chartSvg(arpobMonths, [{ name: 'Reported ARPOB (₹/bed day)', values: arpobMonths.map(month => arpobHistory[month].value) }], value => R(value), 'Monthly hospital-wide ARPOB trend')}<p class="note">Reported month-to-date ARPOB snapshots only; unavailable for a selected branch because the source is hospital-wide.</p></div>
+    <div class="pf-trend-grid">
+      <div class="card pf-trend-card"><h2>Monthly ARPOB Trend (Hospital-wide)</h2>${chartSvg(arpobMonths, [{ name: 'Reported ARPOB (₹/bed day)', values: arpobMonths.map(month => arpobHistory[month].value) }], value => R(value), 'Monthly hospital-wide ARPOB trend')}<p class="note">Reported month-to-date ARPOB snapshots only; unavailable for a selected branch because the source is hospital-wide.</p></div>
     </div>
     <h2>Revenue Per Patient</h2>
     <p class="note">Net OPD/IPD revenue uses each bill’s net amount and subtracts refund transactions; pharmacy, registration, canceled, and inactive rows are excluded. Shared-consultant revenue follows the existing attribution rules.</p>
@@ -10779,8 +10860,8 @@
       ${metricDetail('Overall ARPP (₹)', formatArpp(arpp(overallRevenue, overallUnique)), `Combined OPD/IPD revenue ${overallRevenue == null ? 'Data Not Available' : R(overallRevenue)} · unique patients ${overallUnique == null ? 'Data Not Available' : num(overallUnique)}.`, 'Combined net OPD and IPD revenue ÷ distinct UMRs across both channels; a patient with both OPD and IPD activity is counted once.', overallSource)}
       ${metricDetail('Unique Patient Count (OPD + IPD)', overallUnique == null ? 'Data Not Available' : num(overallUnique), 'Distinct patients across the selected consultant, month, branch, and date range.', 'Count distinct UMRs across eligible OPD and IPD records; overlap between OPD and IPD is counted once.', uniquePatientsSource)}
     </div>
-    <div class="grid2">
-      <div class="card"><h2>Monthly OPD ARPP vs IPD ARPP</h2>${chartSvg(arppTrendMonths, [{ name: 'OPD ARPP (₹)', values: monthlyArpp('OP') }, { name: 'IPD ARPP (₹)', values: monthlyArpp('IP') }], value => R(value), 'Monthly OPD and IPD average revenue per patient')}<p class="note">Distinct UMRs are counted separately for OPD and IPD; chart months are limited to months with eligible bill-register rows.</p></div>
+    <div class="pf-trend-grid">
+      <div class="card pf-trend-card"><h2>Monthly OPD ARPP vs IPD ARPP</h2>${chartSvg(arppTrendMonths, [{ name: 'OPD ARPP (₹)', values: monthlyArpp('OP') }, { name: 'IPD ARPP (₹)', values: monthlyArpp('IP') }], value => R(value), 'Monthly OPD and IPD average revenue per patient')}<p class="note">Distinct UMRs are counted separately for OPD and IPD; chart months are limited to months with eligible bill-register rows.</p></div>
     </div>
   </div>
   <div class="grid2"><div class="card"><h2>Business per day, by month</h2>${line(pts)}</div><div class="card"><h2>Revenue mix</h2>${parts.length ? donut(parts) : '<p class="note">IP / OP split needs the bill register for this month.</p>'}</div></div>
@@ -12662,7 +12743,7 @@
   <script>/*OVERLAY-JS3*/
     (function () {
       var app = document.getElementById('app'), nav = document.querySelector('nav.tabs'); if (!app || !nav) return;
-      var G = [['Revenue', ['t-league', 't-dept', 't-trend', 't-ops']], ['Patients', ['t-opd', 't-reg', 't-adm', 't-disc']], ['Doctors', ['t-pl', 't-ph', 't-pc', 't-pd', 't-roi', 't-under', 't-newdoc']], ['Billing', ['t-bill', 't-breg', 't-piv']], ['Tools', ['t-day', 't-hist', 't-group', 't-rules']]];
+      var G = [['Master Dashboard', ['t-master', 't-msfin', 't-mspf', 't-msdoc', 't-msph', 't-mscl', 't-msbed', 't-msmk', 't-mseq', 't-msbr', 't-msal']], ['Revenue', ['t-league', 't-dept', 't-trend', 't-ops']], ['Patients', ['t-opd', 't-reg', 't-adm', 't-disc']], ['Doctors', ['t-pl', 't-ph', 't-pc', 't-pd', 't-roi', 't-under', 't-newdoc']], ['Billing', ['t-bill', 't-breg', 't-piv']], ['Tools', ['t-day', 't-hist', 't-group', 't-rules']]];
       var D = window.__D || {};
       var bar = document.createElement('div'); bar.id = 'topnav';
       bar.innerHTML = '<div class="tn-brand"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i>Presco</div>';
@@ -12704,16 +12785,16 @@
       var old = document.getElementById('topnav'); if (old) old.remove();
       var D = window.__D || {};
       var HIDDEN_TABS = ['t-league', 't-dept', 't-trend'];
-      var HIDE_SIDEBAR_SUBMENUS = ['t-phov', 't-clov', 't-bdov'];
-      var G = [['Revenue', 'Hospital, department, ER and trend analysis', ['t-revenue', 't-oprev', 't-iprev', 't-er', 't-pharmrev', 't-payers', 't-brc', 't-league', 't-dept', 't-trend', 't-ops']], ['Patients', 'OPD, registrations, admissions and discharges', ['t-opd', 't-reg', 't-adm', 't-disc']], ['Doctors', 'Consultant performance, ROI and analysis', ['t-pl', 't-ph', 't-pc', 't-pd', 't-consultants', 't-roi', 't-under']], ['Equipment & Machinery', 'Equipment assets, billing, operating costs and investment recovery', ['t-eqroi']], ['Marketing', 'Targets, referrals and patient acquisition', ['t-marketing', 't-mkexec', 't-mkrec', 't-mkacq']], ['Pharmacy Analytics', 'Pharmacy sales, branches, GRN, vendors and stock', ['t-phov', 't-phsa', 't-phbr', 't-phgr', 't-phpo', 't-phst', 't-phit', 't-phbi'], 1], ['Claims Management', 'Claims, receivables, payer-wise claims and collections', ['t-clov', 't-clar', 't-clpy', 't-clrec'], 1], ['Bed Management & Forecasting', 'Bed occupancy, forecast and discharge pipeline', ['t-bdov', 't-bdfc', 't-bddp', 't-bdwd'], 1], ['Billing', 'OP, IP, ER module and Pharmacy billing, bill register and pivots', ['t-bill', 't-ipbill', 't-erbill', 't-pharmbill', 't-breg', 't-piv']], ['Tools', 'Dates, history, groups and corrections', ['t-day', 't-hist', 't-group', 't-rules']]];
+      var HIDE_SIDEBAR_SUBMENUS = ['t-phov', 't-clov', 't-bdov', 't-eqov', 't-master'];
+      var G = [['Master Dashboard', 'Srikara Hospitals - all branches combined', ['t-master', 't-msfin', 't-mspf', 't-msdoc', 't-msph', 't-mscl', 't-msbed', 't-msmk', 't-mseq', 't-msbr', 't-msal'], 1], ['Revenue', 'Hospital, department, ER and trend analysis', ['t-revenue', 't-oprev', 't-iprev', 't-er', 't-pharmrev', 't-payers', 't-brc', 't-league', 't-dept', 't-trend', 't-ops']], ['Patients', 'OPD, registrations, admissions and discharges', ['t-opd', 't-reg', 't-adm', 't-disc']], ['Doctors', 'Consultant performance, ROI and analysis', ['t-pl', 't-ph', 't-pc', 't-pd', 't-consultants', 't-roi', 't-under']], ['Equipment & Machinery', 'Equipment register, ROI, revenue, expenses and investment recovery', ['t-eqov', 't-eqreg', 't-eqroi', 't-eqrev', 't-eqexp', 't-eqrec', 't-eqbr'], 1], ['Marketing', 'Targets, referrals and patient acquisition', ['t-marketing', 't-mkexec', 't-mkrec', 't-mkacq']], ['Pharmacy Analytics', 'Pharmacy sales, branches, GRN, vendors and stock', ['t-phov', 't-phsa', 't-phbr', 't-phgr', 't-phpo', 't-phst', 't-phcs', 't-phit', 't-phbi'], 1], ['Claims Management', 'Claims, receivables, payer-wise claims and collections', ['t-clov', 't-clar', 't-clpy', 't-clrec'], 1], ['Bed Management & Forecasting', 'Bed occupancy, forecast and discharge pipeline', ['t-bdov', 't-bdfc', 't-bddp', 't-bdwd'], 1], ['Billing', 'OP, IP, ER module and Pharmacy billing, bill register and pivots', ['t-bill', 't-ipbill', 't-erbill', 't-pharmbill', 't-breg', 't-piv']], ['Tools', 'Dates, history, groups and corrections', ['t-day', 't-hist', 't-group', 't-rules']]];
       HIDDEN_TABS.forEach(function (id) { var ob = document.getElementById(id); if (ob) ob.classList.add('sb-hide') });
       D['t-marketing'] = 'Targets against achievement, funnel, sources and revenue.'; D['t-mkexec'] = 'Assign targets and manage marketing executives.'; D['t-mkrec'] = 'Every referral record with UHID, source and revenue.'; D['t-mkacq'] = 'New vs returning patients and branch-wise acquisition.';
-      D['t-phpo'] = 'DEMO DATA: purchase orders, approvals, vendors, delays and PO to GRN conversion.'; D['t-phbi'] = 'DEMO DATA: compare medicine sales, stock and movement across branches.'; D['t-phov'] = 'Pharmacy sales, returns, margin and what each store sold.'; D['t-phsa'] = 'Today, yesterday, weekly, monthly, yearly and custom sales with year to month to day drill-down.'; D['t-phbr'] = 'Branch-wise pharmacy sales, bills and comparison.'; D['t-phgr'] = 'GRN and vendor analysis from a clearly labeled sample dataset separate from live hospital records.'; D['t-phst'] = 'Stock movement, branch/store summaries and expiry alerts from a clearly labeled sample dataset.'; D['t-phit'] = 'Medicine sales rankings and item performance from a clearly labeled sample dataset.';
+      D['t-phpo'] = 'DEMO DATA: purchase orders, approvals, vendors, delays and PO to GRN conversion.'; D['t-phbi'] = 'DEMO DATA: compare the same item’s current stock quantities across selected branches.'; D['t-phcs'] = 'Latest available stock position, branch/store summaries, filters and batch detail from demo inventory records.'; D['t-phov'] = 'Pharmacy sales, returns, margin and what each store sold.'; D['t-phsa'] = 'Today, yesterday, weekly, monthly, yearly and custom sales with year to month to day drill-down.'; D['t-phbr'] = 'Branch-wise pharmacy sales, bills and comparison.'; D['t-phgr'] = 'GRN and vendor analysis from a clearly labeled sample dataset separate from live hospital records.'; D['t-phst'] = 'Stock movement, branch/store summaries and expiry alerts from a clearly labeled sample dataset.'; D['t-phit'] = 'Medicine sales rankings and item performance from a clearly labeled sample dataset.';
       D['t-clov'] = 'Total, settled, part-received and pending claims, amounts, and money received in the last 3, 10 and 30 days.'; D['t-bdov'] = 'Total, available, occupied and maintenance beds with ward-wise activity.'; D['t-bdfc'] = '7, 14 and 28 day occupancy forecast with a 95% range, plus admission and discharge balance.'; D['t-bddp'] = 'Expected discharges and length of stay.'; D['t-bdwd'] = 'Bed demand and expected arrivals by ward.'; D['t-clar'] = 'Receivables outstanding and how old they are.'; D['t-clpy'] = 'Claims, receipts and outstanding by TPA, insurance, scheme, payer and branch.'; D['t-clrec'] = 'Every claim bill with its status and age.'; D['t-brc'] = 'Compare branches on revenue, patients, ARPP and outstanding.'; D['t-newdoc'] = 'Doctors who started billing recently and how they are ramping up.';
       D['t-ipbill'] = 'IP final, general and package billing totals.';
       D['t-erbill'] = 'ER module billing totals from the bill-type register.';
       D['t-pharmbill'] = 'OP, Casualty, and IP pharmacy billing totals from available register data.';
-      D['t-eqroi'] = 'Equipment-only ROI using an isolated, clearly labelled demo dataset; it is separate from hospital records and live transactions.';
+      D['t-eqov'] = 'Equipment investment, revenue, expenses and recovery summary. Clearly labelled demo data, separate from hospital records.'; D['t-eqreg'] = 'Complete equipment list with purchase and installation cost and status.'; D['t-eqroi'] = 'Machine-wise investment, revenue, expenses, net return and recovery.'; D['t-eqrev'] = 'Monthly equipment-wise revenue and procedure counts.'; D['t-eqexp'] = 'Operating, maintenance and repair expenses with upcoming maintenance.'; D['t-eqrec'] = 'Recovery percentage, remaining investment and payback period.'; D['t-eqbr'] = 'Equipment investment, revenue, expenses and ROI across branches.';
       D['t-oprev'] = 'Outpatient revenue from registered OP bill types.';
       D['t-iprev'] = 'Inpatient revenue from registered IP bill types.';
       D['t-pharmrev'] = 'Pharmacy revenue from available OP, Casualty, and IP bill types.';

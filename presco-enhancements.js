@@ -301,18 +301,18 @@
       : config.note;
     root.innerHTML = `${sectionHeader(config.panel, config.title,
       'Billing amounts from the loaded Bill Type register, filtered by date range and branch.',
-      available ? 'Loaded register' : 'Data integration required')}
+      available ? 'Loaded register' : 'Awaiting report upload')}
       ${controls(config.panel, filters, {
         branches: branchOptions(), departments: [], consultant: false, payer: false
       })}
       <div class="mgmt-kpis">
-        ${metric('Net billed', available ? money(sum(rows, 'net')) : 'Needs data integration',
+        ${metric('Net billed', available ? money(sum(rows, 'net')) : 'Awaiting report upload',
           'Sum of net amounts recorded for this billing category.', available ? '' : 'missing')}
-        ${metric('Collected', available ? money(sum(rows, 'trcpt')) : 'Needs data integration',
+        ${metric('Collected', available ? money(sum(rows, 'trcpt')) : 'Awaiting report upload',
           'Total receipt amount recorded in the register.', available ? '' : 'missing')}
-        ${metric('Outstanding', available ? money(sum(rows, 'tout')) : 'Needs data integration',
+        ${metric('Outstanding', available ? money(sum(rows, 'tout')) : 'Awaiting report upload',
           'Total outstanding due amount recorded in the register.', available ? '' : 'missing')}
-        ${metric('Bill records', available ? integer(rows.length) : 'Needs data integration',
+        ${metric('Bill records', available ? integer(rows.length) : 'Awaiting report upload',
           'Active matching bill rows after filters.', available ? '' : 'missing')}
         ${metric('Unique patients', totalPatients == null ? 'Needs patient IDs' : integer(totalPatients),
           'Distinct UMRs among matching bill rows.', totalPatients == null ? 'missing' : '')}
@@ -578,8 +578,8 @@
     const snapAll = ((store.snapshots || []).filter(s => s.data && s.data.kpi).sort((a, b) => a.asOf < b.asOf ? -1 : 1));
     const kp0 = snapAll.length ? snapAll[snapAll.length - 1].data.kpi : {};
     const consult = opd.filter(row => /consult/i.test(row.type));
-    const opdConsult = sourceCount ? metric('OP consultation revenue', compactMoney(sum(consult, 'net')), share(sum(consult, 'net'))) : metric('OP consultation revenue', 'Needs data integration', 'Load OP bill-type records.', 'missing');
-    const arpobMetric = kp0.arpob ? metric('ARPOB', money(kp0.arpob.mtd), 'Average revenue per occupied bed per day, month to date, from the management report.') : metric('ARPOB', 'Needs data integration', 'Load the management dashboard report.', 'missing');
+    const opdConsult = sourceCount ? metric('OP consultation revenue', compactMoney(sum(consult, 'net')), share(sum(consult, 'net'))) : metric('OP consultation revenue', 'Awaiting report upload', 'Load OP bill-type records.', 'missing');
+    const arpobMetric = kp0.arpob ? metric('ARPOB', money(kp0.arpob.mtd), 'Average revenue per occupied bed per day, month to date, from the management report.') : metric('ARPOB', 'Awaiting report upload', 'Load the management dashboard report.', 'missing');
     const occMetric = kp0.occPct ? metric('Bed occupancy', kp0.occPct.today + '%', `${integer(kp0.occBeds.today)} of ${integer(kp0.beds.today)} beds occupied.`) : '';
     /* cards follow the Type filter: an IP view shows IP figures, an OP view shows OP figures, and so on */
     const T = filters.type || '';
@@ -590,13 +590,13 @@
     const mgmtIpPharmacy = () => { const s = snapAll.length ? snapAll[snapAll.length - 1] : null; if (!s || !s.data.svc) return null;
       const br = String(filters.branch || '').toLowerCase().replace(/[^a-z]/g, ''), list = s.data.svc.filter(x => /\bip pharmacy/i.test(x.name) && (!br || String(x.name).toLowerCase().replace(/[^a-z]/g, '').indexOf(br) >= 0));
       return list.length ? { mtd: sum(list, 'mtd'), asOf: s.asOf } : null; };
-    const phCard = (label, key) => !sourceCount ? metric(label, 'Needs data integration', 'Load pharmacy bill types.', 'missing')
+    const phCard = (label, key) => !sourceCount ? metric(label, 'Awaiting report upload', 'Load pharmacy bill types.', 'missing')
       : phMissing(key) && key === 'ip' && mgmtIpPharmacy() ? metric(label, compactMoney(mgmtIpPharmacy().mtd), `From the management report, month to date as on ${mgmtIpPharmacy().asOf}. IP pharmacy bills are not in the bill register, so the date range does not apply.`, 'partial')
       : phMissing(key) ? metric(label, 'Not in register', `No ${phName[key]} pharmacy bill rows are loaded.`, 'missing')
       : metric(label, compactMoney(sum(phBy(key), 'net')), `${phName[key]} pharmacy bills in the selected dates, branch and filters.`);
-    const need = (label, hint) => metric(label, 'Needs data integration', hint, 'missing');
+    const need = (label, hint) => metric(label, 'Awaiting report upload', hint, 'missing');
     const mTotal = label => sourceCount ? metric(label, compactMoney(total), 'Net amount across matched bill-type rows; reconcile to the finance ledger.') : need(label, 'Load the bill-type register to report date-filtered revenue.');
-    const arppCard = patients == null ? metric('ARPP', sourceCount ? 'Needs patient IDs' : 'Needs data integration', 'Average revenue per distinct patient.', 'missing')
+    const arppCard = patients == null ? metric('ARPP', sourceCount ? 'Needs patient IDs' : 'Awaiting report upload', 'Average revenue per distinct patient.', 'missing')
       : metric('ARPP', patients ? money(total / patients) : '—', `${integer(patients)} unique patients in this selection.`);
     const alosCard = alos == null ? metric('ALOS', 'Needs discharge data', 'Average length of stay for filtered discharges.', 'missing')
       : metric('ALOS', alos.toFixed(1) + ' days', `${integer(discharges.length)} discharges in the selected date range and branch.`);
@@ -611,7 +611,7 @@
         arppCard, alosCard, opdConsult, arpobMetric, occMetric];
     root.innerHTML = `${sectionHeader('p-revenue', 'Revenue dashboard',
       'Revenue by billing category, department, payer, and trend interval.',
-      sourceCount ? 'Loaded register' : 'Data integration required')}
+      sourceCount ? 'Loaded register' : 'Awaiting report upload')}
       ${controls('p-revenue', filters, {
         branches: branchOptions(), departments: departmentOptions(), consultant: false,
         types: REVENUE_TYPES, payers: PAYER_TYPES, trend: true
@@ -645,13 +645,13 @@
     const sourceCount = ((runtime.store && runtime.store.btReg && runtime.store.btReg.rows) || []).length;
     root.innerHTML = `${sectionHeader('p-payers', 'Payer dashboard',
       'Patient distribution, billed revenue, collections, and outstanding balances by payer type.',
-      sourceCount ? 'Loaded register' : 'Data integration required')}
+      sourceCount ? 'Loaded register' : 'Awaiting report upload')}
       ${controls('p-payers', filters, { branches: branchOptions(), departments: departmentOptions(), consultants: sourceConsultants(), types: REVENUE_TYPES, payers: PAYER_TYPES })}
       <div class="mgmt-kpis">
-        ${metric('Billed revenue', sourceCount ? money(sum(rows, 'net')) : 'Needs data integration', 'Net amount from bill-type rows in the selected scope.', sourceCount ? '' : 'missing')}
+        ${metric('Billed revenue', sourceCount ? money(sum(rows, 'net')) : 'Awaiting report upload', 'Net amount from bill-type rows in the selected scope.', sourceCount ? '' : 'missing')}
         ${metric('Unique patients', uniquePatients(rows) == null ? 'Needs patient IDs' : integer(uniquePatients(rows)), 'Distinct UMRs represented in matched bill-type rows.', uniquePatients(rows) == null ? 'missing' : '')}
-        ${metric('Collections', sourceCount ? money(sum(rows, 'paid')) : 'Needs data integration', 'Paid amount recorded in the bill-type register.', sourceCount ? '' : 'missing')}
-        ${metric('Outstanding', sourceCount ? money(sum(rows, 'due')) : 'Needs data integration', 'Due amount recorded in the bill-type register.', sourceCount ? '' : 'missing')}
+        ${metric('Collections', sourceCount ? money(sum(rows, 'paid')) : 'Awaiting report upload', 'Paid amount recorded in the bill-type register.', sourceCount ? '' : 'missing')}
+        ${metric('Outstanding', sourceCount ? money(sum(rows, 'due')) : 'Awaiting report upload', 'Due amount recorded in the bill-type register.', sourceCount ? '' : 'missing')}
       </div>
       <div class="mgmt-grid">
         ${card('Revenue by payer type', 'Cash, TPA, insurance, government schemes, PMJAY, corporate, and other.', chart(byType, money, 7))}
@@ -733,13 +733,13 @@
     const sourceCount = ((runtime.store && runtime.store.btReg && runtime.store.btReg.rows) || []).length;
     root.innerHTML = `${sectionHeader('p-consultants', 'Consultant dashboard',
       'Consultations, admissions, bill-register revenue, and department performance by consultant.',
-      sourceCount ? 'Loaded register' : 'Data integration required')}
+      sourceCount ? 'Loaded register' : 'Awaiting report upload')}
       ${controls('p-consultants', filters, { branches: branchOptions(), departments: departmentOptions(), consultants: sourceConsultants(), types: REVENUE_TYPES, payers: PAYER_TYPES })}
       <div class="mgmt-kpis">
-        ${metric('Consultants with billings', sourceCount ? integer(activeConsultants) : 'Needs data integration', 'Distinct consultants with matched registered bill rows.', sourceCount ? '' : 'missing')}
+        ${metric('Consultants with billings', sourceCount ? integer(activeConsultants) : 'Awaiting report upload', 'Distinct consultants with matched registered bill rows.', sourceCount ? '' : 'missing')}
         ${metric('OPD consultations', integer(Array.from(opd.values()).reduce((a, b) => a + b, 0)), 'From date-wise OPD statistics; branch-filtered where consultant location counts are available.')}
         ${metric('IP admissions', integer(adm.length), 'Admission rows matching the selected scope.')}
-        ${metric('Available registered revenue', sourceCount ? money(revenueSum) : 'Needs data integration', 'Net bill-register revenue; see the report table for the included records.', sourceCount ? '' : 'missing')}
+        ${metric('Available registered revenue', sourceCount ? money(revenueSum) : 'Awaiting report upload', 'Net bill-register revenue; see the report table for the included records.', sourceCount ? '' : 'missing')}
         ${metric('Average revenue / consultant', activeConsultants ? money(revenueSum / activeConsultants) : '—', 'Available registered revenue divided by consultants with billing rows.')}
         ${metric('Revenue per unique patient', uniquePatients(rows) ? money(revenueSum / uniquePatients(rows)) : '—', 'Calculated from net billings and distinct UMRs in the selection.')}
       </div>
@@ -826,7 +826,7 @@
     const referralAvailable = referralRevenue.length > 0;
     root.innerHTML = `${sectionHeader('p-mkacq', 'Patient acquisition',
       'Patient acquisition, new versus returning registrations, referral activity, and source-linked revenue.',
-      (store.opdDays || []).length ? 'Loaded OPD statistics' : 'Data integration required')}
+      (store.opdDays || []).length ? 'Loaded OPD statistics' : 'Awaiting report upload')}
       ${controls('p-mkacq', filters, { branches: branchOptions(), departments: [], consultant: false, payers: false })}
       <div class="mgmt-kpis">
         ${metric('OPD visits', integer(acquisitionData.visits), 'Visits in the selected dates and branch.')}
@@ -938,280 +938,102 @@
 })();
 
 /* =====================================================================
-   EQUIPMENT & MACHINERY ROI ? isolated demonstration dataset.
-   This dataset is intentionally not connected to billing or live records.
+   EQUIPMENT & MACHINERY - tabbed dashboard (Overview, Register, ROI,
+   Revenue, Expenses & Maintenance, Investment Recovery, Branch Comparison).
+   Isolated DEMO dataset, not connected to billing or hospital records.
+   One dataset + one calc() feeds every tab, so figures stay consistent.
    ===================================================================== */
 (function () {
   'use strict';
-  const hostId = 'eqroiDashboard';
-  const months = [
-    { month: 'January', procedures: 180, revenue: 1400000, expenses: 300000 },
-    { month: 'February', procedures: 190, revenue: 1500000, expenses: 300000 },
-    { month: 'March', procedures: 200, revenue: 1600000, expenses: 300000 },
-    { month: 'April', procedures: 210, revenue: 1700000, expenses: 300000 },
-    { month: 'May', procedures: 220, revenue: 1800000, expenses: 300000 },
-    { month: 'June', procedures: 225, revenue: 1800000, expenses: 300000 },
-    { month: 'July', procedures: 230, revenue: 1900000, expenses: 300000 },
-    { month: 'August', procedures: 240, revenue: 2000000, expenses: 300000 },
-    { month: 'September', procedures: 245, revenue: 2000000, expenses: 300000 },
-    { month: 'October', procedures: 250, revenue: 2100000, expenses: 300000 },
-    { month: 'November', procedures: 255, revenue: 2100000, expenses: 300000 },
-    { month: 'December', procedures: 265, revenue: 2100000, expenses: 300000 }
-  ];
-  const equipment = [
-    { id: 'EQ-DEMO-001', serial: 'SN-DEMO-MRI-24001', purchaseDate: '2023-01-15', name: 'MRI Machine', category: 'Imaging', branch: 'Nellore', department: 'Radiology', purchase: 20000000, installation: 1000000, procedures: 2710, revenue: 22000000, expenses: 3600000 },
-    { id: 'EQ-DEMO-002', serial: 'SN-DEMO-CT-24002', purchaseDate: '2023-02-20', name: 'CT Scan Machine', category: 'Imaging', branch: 'RTC', department: 'Radiology', purchase: 9000000, installation: 500000, procedures: 1850, revenue: 8500000, expenses: 2000000 },
-    { id: 'EQ-DEMO-003', serial: 'SN-DEMO-XR-24003', purchaseDate: '2023-03-10', name: 'Digital X-Ray', category: 'Imaging', branch: 'Lakdikapul', department: 'Radiology', purchase: 2500000, installation: 200000, procedures: 4000, revenue: 4000000, expenses: 800000 },
-    { id: 'EQ-DEMO-004', serial: 'SN-DEMO-US-24004', purchaseDate: '2023-04-05', name: 'Ultrasound Machine', category: 'Imaging', branch: 'Nellore', department: 'Radiology', purchase: 1800000, installation: 100000, procedures: 2400, revenue: 3200000, expenses: 700000 },
-    { id: 'EQ-DEMO-005', serial: 'SN-DEMO-CA-24005', purchaseDate: '2023-05-18', name: 'C-Arm Machine', category: 'OT Equipment', branch: 'RTC', department: 'Orthopaedics', purchase: 3500000, installation: 200000, procedures: 900, revenue: 2500000, expenses: 800000 },
-    { id: 'EQ-DEMO-006', serial: 'SN-DEMO-VT-24006', purchaseDate: '2023-06-22', name: 'Ventilator', category: 'Critical Care', branch: 'Lakdikapul', department: 'ICU', purchase: 1200000, installation: 50000, procedures: 1200, revenue: 1800000, expenses: 600000 },
-    { id: 'EQ-DEMO-007', serial: 'SN-DEMO-AM-24007', purchaseDate: '2023-07-12', name: 'Anesthesia Machine', category: 'OT Equipment', branch: 'Nellore', department: 'Operation Theatre', purchase: 1500000, installation: 100000, procedures: 1500, revenue: 2200000, expenses: 700000 },
-    { id: 'EQ-DEMO-008', serial: 'SN-DEMO-ECG-24008', purchaseDate: '2023-08-08', name: 'ECG Machine', category: 'Diagnostic', branch: 'RTC', department: 'Cardiology', purchase: 250000, installation: 25000, procedures: 3000, revenue: 800000, expenses: 200000 },
-    { id: 'EQ-DEMO-009', serial: 'SN-DEMO-ECHO-24009', purchaseDate: '2023-09-14', name: 'Echo Machine', category: 'Diagnostic', branch: 'Lakdikapul', department: 'Cardiology', purchase: 3000000, installation: 200000, procedures: 1800, revenue: 3800000, expenses: 900000 },
-    { id: 'EQ-DEMO-010', serial: 'SN-DEMO-OT-24010', purchaseDate: '2023-10-25', name: 'OT Equipment', category: 'OT Equipment', branch: 'Nellore', department: 'Operation Theatre', purchase: 4000000, installation: 300000, procedures: 700, revenue: 3000000, expenses: 1200000 }
-  ].map(item => {
-    const investment = item.purchase + item.installation;
-    const netReturn = item.revenue - item.expenses;
-    return Object.assign({}, item, {
-      investment,
-      netReturn,
-      recovery: netReturn / investment * 100,
-      remaining: Math.max(investment - netReturn, 0),
-      recovered: Math.min(Math.max(netReturn, 0), investment),
-      excess: Math.max(netReturn - investment, 0),
-      payback: netReturn > 0 ? investment / (netReturn / 12) : null
-    });
-  });
-  const state = { branch: '', department: '', category: '', equipment: '', period: '12-month', detail: '' };
-  const money = value => '₹' + Math.round(value).toLocaleString('en-IN');
-  const integer = value => Math.round(value).toLocaleString('en-IN');
-  const percent = value => value.toFixed(2) + '%';
-  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[ch]);
-  const table = (headers, rows, emptyMessage) => `<div class="lgscroll"><table class="btx"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="note" style="text-align:center;padding:18px">${emptyMessage}</td></tr>`}</tbody></table></div>`;
-  const card = (title, body, note) => `<div class="card"><h2>${title}</h2>${body}${note ? `<p class="note" style="margin-top:8px">${note}</p>` : ''}</div>`;
-  const select = (key, label, values) => `<div class="field"><label for="eqroi-${key}">${label}</label><select id="eqroi-${key}" data-eq-filter="${key}"><option value="">All</option>${values.map(value => `<option value="${esc(value)}"${state[key] === value ? ' selected' : ''}>${esc(value)}</option>`).join('')}</select></div>`;
-  const aggregate = rows => rows.reduce((sum, item) => {
-    sum.investment += item.investment;
-    sum.revenue += item.revenue;
-    sum.expenses += item.expenses;
-    sum.netReturn += item.netReturn;
-    sum.recovered += item.recovered;
-    sum.remaining += item.remaining;
-    sum.procedures += item.procedures;
-    return sum;
-  }, { investment: 0, revenue: 0, expenses: 0, netReturn: 0, recovered: 0, remaining: 0, procedures: 0 });
-  const filteredEquipment = () => equipment.filter(item =>
-    (!state.branch || item.branch === state.branch) &&
-    (!state.department || item.department === state.department) &&
-    (!state.category || item.category === state.category) &&
-    (!state.equipment || item.name === state.equipment) &&
-    (state.period !== 'mri-monthly' || item.name === 'MRI Machine')
-  );
-  const barChart = (items, field, formatter, color, label) => {
-    if (!items.length) return '<p class="note eqroi-empty">No equipment matches the selected filters.</p>';
-    const width = 720, left = 150, right = 95, barWidth = width - left - right;
-    const rowHeight = 32, height = Math.max(100, items.length * rowHeight + 20);
-    const maximum = Math.max(1, ...items.map(item => Math.max(0, item[field])));
-    const bars = items.map((item, index) => {
-      const y = index * rowHeight + 10;
-      const bar = Math.max(1, Math.max(0, item[field]) / maximum * barWidth);
-      return `<text x="${left - 10}" y="${y + 14}" text-anchor="end" class="eqroi-axis">${esc(item.name)}</text><rect x="${left}" y="${y}" width="${bar}" height="19" rx="4" fill="${color}"><title>${esc(item.name)}: ${esc(formatter(item[field]))}</title></rect><text x="${left + bar + 7}" y="${y + 14}" class="eqroi-value">${esc(formatter(item[field]))}</text>`;
-    }).join('');
-    return `<svg class="eqroi-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}">${bars}</svg>`;
-  };
-  const comparisonChart = items => {
-    if (!items.length) return '<p class="note eqroi-empty">No equipment matches the selected filters.</p>';
-    const width = 720, left = 150, right = 95, barWidth = width - left - right;
-    const rowHeight = 45, height = Math.max(110, items.length * rowHeight + 18);
-    const maximum = Math.max(1, ...items.map(item => Math.max(item.investment, item.revenue)));
-    const bars = items.map((item, index) => {
-      const y = index * rowHeight + 8;
-      const invWidth = Math.max(1, item.investment / maximum * barWidth);
-      const revWidth = Math.max(1, item.revenue / maximum * barWidth);
-      return `<text x="${left - 10}" y="${y + 22}" text-anchor="end" class="eqroi-axis">${esc(item.name)}</text><rect x="${left}" y="${y}" width="${invWidth}" height="15" rx="3" fill="#14B8A6"><title>Investment: ${money(item.investment)}</title></rect><rect x="${left}" y="${y + 19}" width="${revWidth}" height="15" rx="3" fill="#4F46E5"><title>Revenue: ${money(item.revenue)}</title></rect><text x="${left + invWidth + 6}" y="${y + 12}" class="eqroi-value">${money(item.investment)}</text><text x="${left + revWidth + 6}" y="${y + 31}" class="eqroi-value">${money(item.revenue)}</text>`;
-    }).join('');
-    return `<svg class="eqroi-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Equipment investment compared with revenue">${bars}</svg><div class="eqroi-legend"><span><i style="background:#14B8A6"></i>Investment</span><span><i style="background:#4F46E5"></i>Revenue</span></div>`;
-  };
-  const monthlyChart = rows => {
-    const mri = rows.find(item => item.name === 'MRI Machine');
-    if (!mri) return '<p class="note eqroi-empty">MRI monthly history is not included by the current equipment filters.</p>';
-    const width = 720, height = 250, left = 46, right = 18, top = 18, bottom = 52;
-    const max = Math.max(...months.map(item => item.revenue));
-    const points = months.map((item, index) => {
-      const x = left + index * (width - left - right) / (months.length - 1);
-      const y = top + (max - item.revenue) / max * (height - top - bottom);
-      return { x, y, item };
-    });
-    const line = points.map(point => `${point.x},${point.y}`).join(' ');
-    const dots = points.map(point => `<circle cx="${point.x}" cy="${point.y}" r="4" fill="#14B8A6"><title>${point.item.month}: ${money(point.item.revenue)}</title></circle><text x="${point.x}" y="${height - 24}" text-anchor="middle" class="eqroi-axis">${point.item.month.slice(0, 3)}</text>`).join('');
-    return `<svg class="eqroi-chart eqroi-line-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly MRI revenue trend"><line x1="${left}" x2="${width - right}" y1="${height - bottom}" y2="${height - bottom}" stroke="#CBD5E1"/><polyline points="${line}" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
-  };
-  const detailMarkup = item => {
-    if (!item) return '';
-    const isMri = item.name === 'MRI Machine';
-    const history = isMri ? table(['Month','Procedures','Revenue','Operating & maintenance expenses','Net operating return'], months.map(month => [
-      month.month, integer(month.procedures), money(month.revenue), money(month.expenses), money(month.revenue - month.expenses)
-    ])) : `<p class="note">Only cumulative 12-month financials are supplied for this equipment. No monthly history is generated.</p>`;
-    return `<div class="card eqroi-detail" id="eqroi-detail">
-      <div class="eqroi-detail-head"><h2>${esc(item.name)} — Demo Equipment Details</h2><button type="button" class="btn ghost sm" data-eq-close>Close details</button></div>
-      <p class="eqroi-detail-sub">${esc(item.category)} · ${esc(item.branch)} · ${esc(item.department)} · Generated demo identifiers and purchase date</p>
-      ${table(['Equipment ID','Serial number','Demo purchase date','Purchase price','Installation cost','Total initial investment'], [[esc(item.id), esc(item.serial), item.purchaseDate + ' (demo)', money(item.purchase), money(item.installation), money(item.investment)]])}
-      <div class="mkkpis eqroi-detail-kpis">
-        <div class="mkk"><span>12-month procedure count</span><b>${integer(item.procedures)}</b></div>
-        <div class="mkk"><span>Revenue generated</span><b>${money(item.revenue)}</b></div>
-        <div class="mkk"><span>Operating &amp; maintenance expenses</span><b>${money(item.expenses)}</b></div>
-        <div class="mkk"><span>Net operating return</span><b>${money(item.netReturn)}</b></div>
-        <div class="mkk"><span>Investment recovery</span><b>${percent(item.recovery)}</b></div>
-        <div class="mkk"><span>Remaining investment</span><b>${money(item.remaining)}</b></div>
-        <div class="mkk"><span>Estimated payback</span><b>${item.payback == null ? 'Payback Not Available' : item.payback.toFixed(2) + ' months'}</b></div>
-        <div class="mkk"><span>Excess return over investment</span><b>${money(item.excess)}</b></div>
-      </div>
-      <p class="note">Maintenance is included in the combined operating &amp; maintenance expense figure; a separate maintenance-only breakdown was not supplied. ${item.netReturn >= item.investment ? `Investment Recovered; excess return is ${money(item.excess)}.` : ''}</p>
-      ${card(isMri ? 'Monthly MRI revenue history' : 'Revenue history', history, isMri ? 'Monthly history reconciles to 2,710 procedures, ₹22,000,000 revenue, and ₹3,600,000 combined expenses.' : 'Only the cumulative sample reporting period is provided for this machine.')}
-    </div>`;
-  };
-  const render = () => {
-    const host = document.getElementById(hostId);
-    if (!host) return;
-    const rows = filteredEquipment();
-    const totals = aggregate(rows);
-    const recoveredCount = rows.filter(item => item.netReturn >= item.investment).length;
-    const branches = ['Nellore', 'RTC', 'Lakdikapul'].map(branch => ({
-      name: branch, investment: rows.filter(item => item.branch === branch).reduce((sum, item) => sum + item.investment, 0)
-    })).filter(item => item.investment > 0);
-    const selected = equipment.find(item => item.id === state.detail);
-    const roiRows = rows.map(item => [
-      `<button type="button" class="eqroi-link" data-eq-detail="${esc(item.id)}">${esc(item.name)}</button>`,
-      money(item.investment), money(item.revenue), money(item.expenses), money(item.netReturn), percent(item.recovery),
-      money(item.remaining), item.netReturn >= item.investment ? `Investment Recovered${item.excess > 0 ? ` · excess ${money(item.excess)}` : ''}` : 'Not fully recovered',
-      item.payback == null ? 'Payback Not Available' : item.payback.toFixed(2) + ' months',
-      integer(item.procedures)
-    ]);
-    const registerRows = rows.map(item => [
-      `<button type="button" class="eqroi-link" data-eq-detail="${esc(item.id)}">${esc(item.name)}</button>`,
-      esc(item.category), esc(item.branch), esc(item.department), esc(item.id), esc(item.serial),
-      item.purchaseDate + ' (demo)', money(item.purchase), money(item.installation), money(item.investment)
-    ]);
-    host.innerHTML = `
-      <div class="controls">
-        <b style="font-size:14px">Equipment &amp; Machinery ROI</b>
-        <span style="margin-left:auto;display:flex;gap:8px">
-          <button type="button" class="btn ghost sm" id="eqroiExport">Export CSV</button>
-          <button type="button" class="btn ghost sm" data-eq-reset>Reset filters</button>
-          <button type="button" class="btn ghost sm" onclick="window.print()">Print / PDF</button>
-        </span>
-      </div>
-      <div class="eqroi-demo-banner" role="note">DEMO DATA – NOT ACTUAL HOSPITAL DATA</div>
-      <div class="card eqroi-reconcile">
-        <p><b>Isolated sample dataset:</b> these equipment figures are demo information only and do not enter live billing, hospital asset records, or financial transactions.</p>
-        <p><b>MRI revenue reconciliation:</b> monthly values total ${money(months.reduce((sum, item) => sum + item.revenue, 0))}; per your selection, the MRI cumulative revenue is reconciled to the monthly history rather than the conflicting supplied ₹18,000,000. No monthly histories are generated for other machines.</p>
-      </div>
-      <div class="controls" style="margin-top:12px">
-        <div class="field"><label for="eqroi-period">Reporting period</label><select id="eqroi-period" data-eq-filter="period"><option value="12-month"${state.period === '12-month' ? ' selected' : ''}>Cumulative 12-month sample</option><option value="mri-monthly"${state.period === 'mri-monthly' ? ' selected' : ''}>MRI monthly history</option></select></div>
-        ${select('branch', 'Branch', ['Nellore', 'RTC', 'Lakdikapul'])}
-        ${select('department', 'Department', ['Radiology', 'Orthopaedics', 'ICU', 'Operation Theatre', 'Cardiology'])}
-        ${select('category', 'Equipment category', ['Imaging', 'OT Equipment', 'Critical Care', 'Diagnostic'])}
-        ${select('equipment', 'Equipment name', equipment.map(item => item.name))}
-      </div>
-      <div class="mkkpis" style="margin-top:12px">
-        ${[
-          ['Total Equipment Count', integer(rows.length), 'Filtered equipment items'],
-          ['Total Equipment Investment', money(totals.investment), 'Purchase plus installation'],
-          ['Total Revenue Generated', money(totals.revenue), 'Selected demo reporting period'],
-          ['Total Operating & Maintenance Expenses', money(totals.expenses), 'Combined cumulative expenses'],
-          ['Total Net Operating Return', money(totals.netReturn), 'Revenue less combined expenses'],
-          ['Total Investment Recovered', money(totals.recovered), 'Capped at each item’s investment'],
-          ['Remaining Investment', money(totals.remaining), 'Never below zero'],
-          ['Equipment with Investment Fully Recovered', integer(recoveredCount), 'Items at or above 100% recovery']
-        ].map(metric => `<div class="mkk"><span>${metric[0]}</span><b>${metric[1]}</b><small>${metric[2]}</small></div>`).join('')}
-      </div>
-      <div class="grid2 eqroi-charts" style="margin-top:12px">
-        ${card('Equipment Investment vs Revenue', `${comparisonChart(rows)}`)}
-        ${card('Equipment-Wise Net Operating Return', barChart(rows, 'netReturn', money, '#14B8A6', 'Net operating return by equipment'))}
-        ${card('Equipment-Wise Investment Recovery Percentage', barChart(rows, 'recovery', percent, '#4F46E5', 'Investment recovery percentage by equipment'))}
-        ${card('Branch-Wise Equipment Investment', barChart(branches, 'investment', money, '#0F766E', 'Equipment investment by branch'))}
-        ${card('Equipment-Wise Operating Expenses', barChart(rows, 'expenses', money, '#F59E0B', 'Operating and maintenance expenses by equipment'))}
-        ${card('Monthly MRI Revenue Trend', monthlyChart(rows), 'Sample monthly revenue, January–December; generated only for MRI Machine.')}
-        ${card('Equipment-Wise Payback Period', barChart(rows.filter(item => item.payback != null), 'payback', value => value.toFixed(2) + ' months', '#0EA5E9', 'Estimated payback period in months'))}
-      </div>
-      ${card('Equipment-wise investment and ROI', table(
-        ['Equipment','Total investment','Revenue','Operating & maintenance expenses','Net operating return','Recovery %','Remaining investment','Recovery status / excess return','Estimated payback','Procedures'],
-        roiRows,
-        'No equipment matches the selected filters.'
-      ), 'Recovery is net operating return ÷ investment. Investment recovered is capped at the initial investment; excess return is shown separately. Payback = investment ÷ average monthly net return, using the 12-month sample.')}
-      ${card('Equipment investment register', table(
-        ['Equipment','Category','Branch','Department','Demo equipment ID','Demo serial number','Demo purchase date','Purchase price','Installation cost','Total initial investment'],
-        registerRows,
-        'No equipment matches the selected filters.'
-      ))}
-      ${selected && rows.some(item => item.id === selected.id) ? detailMarkup(selected) : ''}`;
-  };
-  const csvEscape = value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
-  const downloadCsv = rows => {
-    const header = ['Equipment', 'Category', 'Branch', 'Department', 'Equipment ID (demo)', 'Serial number (demo)', 'Purchase date (demo)', 'Purchase price', 'Installation cost', 'Total investment', 'Procedures', 'Revenue', 'Operating & maintenance expenses', 'Net operating return', 'Recovery %', 'Remaining investment', 'Excess return', 'Payback months'];
-    const csvRows = rows.map(item => [
-      item.name, item.category, item.branch, item.department, item.id, item.serial, item.purchaseDate,
-      item.purchase, item.installation, item.investment, item.procedures, item.revenue, item.expenses,
-      item.netReturn, item.recovery.toFixed(2), item.remaining, item.excess, item.payback == null ? 'Payback Not Available' : item.payback.toFixed(2)
-    ]);
-    const csv = [header, ...csvRows].map(row => row.map(csvEscape).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff' + csvEscape('DEMO DATA – NOT ACTUAL HOSPITAL DATA') + '\r\n' + csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'equipment-machinery-roi-demo.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  const host = document.getElementById(hostId);
-  if (host) {
-    host.addEventListener('change', event => {
-      const filter = event.target.closest('[data-eq-filter]');
-      if (!filter) return;
-      state[filter.dataset.eqFilter] = filter.value;
-      if (filter.dataset.eqFilter === 'equipment') state.detail = '';
-      render();
-    });
-    host.addEventListener('click', event => {
-      const detailButton = event.target.closest('[data-eq-detail]');
-      if (detailButton) {
-        state.detail = detailButton.dataset.eqDetail;
-        render();
-        return;
-      }
-      if (event.target.closest('[data-eq-close]')) {
-        state.detail = '';
-        render();
-        return;
-      }
-      if (event.target.closest('[data-eq-reset]')) {
-        state.branch = '';
-        state.department = '';
-        state.category = '';
-        state.equipment = '';
-        state.period = '12-month';
-        state.detail = '';
-        render();
-        return;
-      }
-      if (event.target.closest('#eqroiExport')) downloadCsv(filteredEquipment());
-    });
-    host.addEventListener('keydown', event => {
-      const row = event.target.closest('tr[data-eq-detail]');
-      if (row && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        state.detail = row.dataset.eqDetail;
-        render();
-      }
-    });
+  const TABS = { eqov: 'Overview', eqreg: 'Equipment Register', eqroi: 'Equipment-wise ROI', eqrev: 'Revenue Analysis', eqexp: 'Expenses & Maintenance', eqrec: 'Investment Recovery', eqbr: 'Branch Comparison' };
+  const MONTHS = [['January', 180, 1400000], ['February', 190, 1500000], ['March', 200, 1600000], ['April', 210, 1700000], ['May', 220, 1800000], ['June', 225, 1800000], ['July', 230, 1900000], ['August', 240, 2000000], ['September', 245, 2000000], ['October', 250, 2100000], ['November', 255, 2100000], ['December', 265, 2100000]].map(m => ({ month: m[0], procedures: m[1], revenue: m[2], expenses: 300000 }));
+  const SPLIT = { Imaging: [.5, .35, .15], 'OT Equipment': [.55, .3, .15], 'Critical Care': [.5, .3, .2], Diagnostic: [.6, .3, .1] };
+  const RAW = [
+    ['EQ-DEMO-001', 'SN-DEMO-MRI-24001', '2023-01-15', 'MRI Machine', 'Imaging', 'Nellore', 'Radiology', 20000000, 1000000, 2710, 22000000, 3600000, 'Active', 84, '2026-11-27', '2026-08-27'],
+    ['EQ-DEMO-002', 'SN-DEMO-CT-24002', '2023-02-20', 'CT Scan Machine', 'Imaging', 'RTC X Road', 'Radiology', 9000000, 500000, 1850, 8500000, 2000000, 'Active', 78, '2026-12-10', '2026-09-10'],
+    ['EQ-DEMO-003', 'SN-DEMO-XR-24003', '2023-03-10', 'Digital X-Ray', 'Imaging', 'Lakdikapul', 'Radiology', 2500000, 200000, 4000, 4000000, 800000, 'Active', 71, '2027-01-02', '2026-10-02'],
+    ['EQ-DEMO-004', 'SN-DEMO-US-24004', '2023-04-05', 'Ultrasound Machine', 'Imaging', 'Nellore', 'Radiology', 1800000, 100000, 2400, 3200000, 700000, 'Active', 66, '2027-01-24', '2026-10-24'],
+    ['EQ-DEMO-005', 'SN-DEMO-CA-24005', '2023-05-18', 'C-Arm Machine', 'OT Equipment', 'RTC X Road', 'Orthopaedics', 3500000, 200000, 900, 2500000, 800000, 'Under maintenance', 0, '2026-11-18', '2026-11-12'],
+    ['EQ-DEMO-006', 'SN-DEMO-VT-24006', '2023-06-22', 'Ventilator', 'Critical Care', 'Lakdikapul', 'ICU', 1200000, 50000, 1200, 1800000, 600000, 'Active', 74, '2026-12-05', '2026-09-05'],
+    ['EQ-DEMO-007', 'SN-DEMO-AM-24007', '2023-07-12', 'Anesthesia Machine', 'OT Equipment', 'Nellore', 'Operation Theatre', 1500000, 100000, 1500, 2200000, 700000, 'Active', 69, '2027-01-09', '2026-10-09'],
+    ['EQ-DEMO-008', 'SN-DEMO-ECG-24008', '2023-08-08', 'ECG Machine', 'Diagnostic', 'RTC X Road', 'Cardiology', 250000, 25000, 3000, 800000, 200000, 'Active', 58, '2027-02-13', '2026-11-13'],
+    ['EQ-DEMO-009', 'SN-DEMO-ECHO-24009', '2023-09-14', 'Echo Machine', 'Diagnostic', 'Lakdikapul', 'Cardiology', 3000000, 200000, 1800, 3800000, 900000, 'Under maintenance', 0, '2026-11-21', '2026-11-14'],
+    ['EQ-DEMO-010', 'SN-DEMO-OT-24010', '2023-10-25', 'OT Equipment', 'OT Equipment', 'Nellore', 'Operation Theatre', 4000000, 300000, 700, 3000000, 1200000, 'Active', 81, '2026-12-13', '2026-09-13']];
+  const apport = (w, total) => { const t = w.reduce((a, b) => a + b, 0) || 1, f = w.map(x => Math.floor(x * total / t)); let left = total - f.reduce((a, b) => a + b, 0); w.map((x, i) => [x * total / t - f[i], i]).sort((a, b) => b[0] - a[0]).forEach(z => { if (left-- > 0) f[z[1]]++ }); return f };
+  // Monthly split of each machine's cumulative figures follows the sample's monthly pattern (MRI reproduces its supplied history exactly).
+  const EQ = RAW.map(r => { const o = { id: r[0], serial: r[1], purchaseDate: r[2], name: r[3], category: r[4], branch: r[5], department: r[6], purchase: r[7], installation: r[8], procedures: r[9], revenue: r[10], expenses: r[11], status: r[12], util: r[13], nextMaint: r[14], lastMaint: r[15] };
+    o.investment = o.purchase + o.installation;
+    o.m = { rev: apport(MONTHS.map(m => m.revenue), o.revenue), exp: apport(MONTHS.map(m => m.expenses), o.expenses), proc: apport(MONTHS.map(m => m.procedures), o.procedures) }; return o });
+  window.__EQ = EQ;
+  window.__EQ_SUMMARY = branch => { const x = EQ.filter(e => !branch || e.branch === branch); if (!x.length) return null; const t = { n: x.length, inv: 0, rev: 0, exp: 0, recovered: 0, done: 0 }; x.forEach(e => { t.inv += e.investment; t.rev += e.revenue; t.exp += e.expenses; const n = e.revenue - e.expenses; t.recovered += Math.min(Math.max(n, 0), e.investment); if (n >= e.investment) t.done++ }); t.net = t.rev - t.exp; return t };
+  const S = { branch: '', department: '', category: '', equipment: '', m0: 0, m1: 11, metric: 'rev', q: {}, sort: {} };
+  let LAST = {}, focus = null;
+  const money = v => '₹' + Math.round(v).toLocaleString('en-IN'), int = v => Math.round(v).toLocaleString('en-IN'), pc = v => v.toFixed(1) + '%';
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const NA = '<span class="ms-na">Not recorded</span>';
+  const REF = '2026-11-15', dd = d => Math.round((Date.parse(d) - Date.parse(REF)) / 864e5);
+  const fd = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+  function calc() {
+    const nM = S.m1 - S.m0 + 1, sum = a => { let s = 0; for (let i = S.m0; i <= S.m1; i++) s += a[i]; return s };
+    const rows = EQ.filter(e => (!S.branch || e.branch === S.branch) && (!S.department || e.department === S.department) && (!S.category || e.category === S.category) && (!S.equipment || e.name === S.equipment)).map(e => {
+      const rev = sum(e.m.rev), exp = sum(e.m.exp), proc = sum(e.m.proc), net = rev - exp, sp = SPLIT[e.category] || SPLIT.Imaging, [op, mt, rp] = apport(sp.map(x => x * 100), exp);
+      return Object.assign({}, e, { rev, exp, proc, net, op, mt, rp, recovery: net / e.investment * 100, recovered: Math.min(Math.max(net, 0), e.investment), remaining: Math.max(e.investment - net, 0), excess: Math.max(net - e.investment, 0), payback: net > 0 ? e.investment / (net / nM) : null, due: dd(e.nextMaint) }) });
+    const T = rows.reduce((t, r) => { ['investment', 'rev', 'exp', 'net', 'recovered', 'remaining', 'proc', 'op', 'mt', 'rp'].forEach(k => t[k] += r[k]); return t }, { investment: 0, rev: 0, exp: 0, net: 0, recovered: 0, remaining: 0, proc: 0, op: 0, mt: 0, rp: 0 });
+    return { rows, T, nM, done: rows.filter(r => r.net >= r.investment).length };
   }
+  const sel = (k, l, vals) => `<div class="field"><label>${l}</label><select data-eqf="${k}"><option value="">All</option>${vals.map(v => `<option${S[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+  const msel = (k, l) => `<div class="field"><label>${l}</label><select data-eqf="${k}">${MONTHS.map((m, i) => `<option value="${i}"${S[k] === i ? ' selected' : ''}>${m.month}</option>`).join('')}</select></div>`;
+  const uniq = k => Array.from(new Set(EQ.map(e => e[k])));
+  const bar = tab => `<div class="eqx-bar"><div class="controls">${sel('branch', 'Branch', uniq('branch'))}${sel('department', 'Department', uniq('department'))}${sel('category', 'Category', uniq('category'))}${sel('equipment', 'Equipment', EQ.map(e => e.name))}${msel('m0', 'From month')}${msel('m1', 'To month')}
+    <span class="eqx-act"><button type="button" class="btn ghost sm" data-eq-reset>Reset</button><button type="button" class="btn ghost sm" data-eq-export="${tab}">Export CSV</button><button type="button" class="btn ghost sm" onclick="window.print()">Print / PDF</button></span></div><span class="ms-demo" style="margin:0">DEMO DATA – NOT ACTUAL HOSPITAL DATA</span></div>`;
+  const kp = (l, v, s, c) => `<div class="ms-k${c ? ' ' + c : ''}"><span>${l}</span><b>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
+  const card = (t, b, n) => `<div class="card"><h2>${t}</h2>${b}${n ? `<p class="note" style="margin-top:8px">${n}</p>` : ''}</div>`;
+  const bars = (items, key, fmt, color) => !items.length ? '<p class="note">No equipment matches the selected filters.</p>' : `<div class="eqx-bars">${(() => { const mx = Math.max(1, ...items.map(i => Math.max(0, i[key]))); return items.map(i => `<div><span>${esc(i.label || i.name)}</span><i><u style="width:${Math.max(0, i[key]) / mx * 100}%;background:${color}"></u></i><b>${fmt(i[key])}</b></div>`).join('') })()}</div>`;
+  function trend(vals, labels, fmt) { const mx = Math.max(1, ...vals), w = 100 / vals.length; return `<div class="eqx-trend">${vals.map((v, i) => `<div title="${labels[i]}: ${fmt(v)}"><u style="height:${v / mx * 100}%"></u><span>${labels[i].slice(0, 3)}</span></div>`).join('')}</div>` }
+
+  // sortable + searchable table; cols: [header, sortValue(row), html(row), numeric?]
+  function dtable(tab, cols, rows, opt) {
+    opt = opt || {}; const q = (S.q[tab] || '').toLowerCase(), so = S.sort[tab] || { i: opt.sort == null ? -1 : opt.sort, d: -1 };
+    let r = rows.filter(x => !q || cols.some(c => String(c[1](x)).toLowerCase().includes(q)));
+    if (so.i >= 0) r = r.slice().sort((a, b) => { const x = cols[so.i][1](a), y = cols[so.i][1](b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * so.d });
+    LAST[tab] = { head: cols.map(c => c[0]), rows: r.map(x => cols.map(c => c[1](x))) };
+    return `<div class="eqx-tools"><input type="search" placeholder="Search…" data-eq-q="${tab}" value="${esc(S.q[tab] || '')}"><span class="note">${r.length} of ${rows.length} rows · click a heading to sort</span></div><div class="lgscroll"><table class="btx"><thead><tr>${cols.map((c, i) => `<th data-eq-sort="${tab}:${i}" class="${c[3] ? 'r ' : ''}sortable${so.i === i ? (so.d > 0 ? ' asc' : ' desc') : ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${r.length ? r.map(x => `<tr>${cols.map(c => `<td${c[3] ? ' class="r"' : ''}>${c[2](x)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="note" style="text-align:center;padding:18px">No equipment matches the selected filters.</td></tr>`}</tbody></table></div>`;
+  }
+  const nm = r => `<button type="button" class="eqroi-link" data-eq-pick="${esc(r.name)}" title="Filter to this machine">${esc(r.name)}</button>`;
+  const stB = s => `<span class="pf-v ${s === 'Active' ? 'ok' : 'wl'}">${s}</span>`;
+  const period = C => `${MONTHS[S.m0].month} – ${MONTHS[S.m1].month} (${C.nM} month${C.nM === 1 ? '' : 's'})`;
+
+  const VIEW = {
+    eqov: C => { const T = C.T, tot = T.investment ? T.recovered / T.investment * 100 : 0; return `<div class="ms-grid g5">${kp('Total equipment', int(C.rows.length), 'in selected filters') + kp('Total investment', money(T.investment), 'purchase + installation') + kp('Revenue generated', money(T.rev), period(C)) + kp('Expenses', money(T.exp), 'operating, maintenance and repair') + kp('Net return', money(T.net), 'revenue less expenses', 'hi')}</div>
+      <div class="ms-two"><div class="ms-card"><h4>Investment recovery summary</h4><div class="ms-prog" style="height:14px"><span style="width:${Math.min(100, tot)}%"></span></div><div class="ms-leg" style="grid-template-columns:repeat(3,1fr)"><div><b>${pc(tot)}</b>&nbsp;of investment</div><div><b>${money(T.recovered)}</b>&nbsp;recovered</div><div><b>${money(T.remaining)}</b>&nbsp;remaining</div></div><p class="note">${C.done} of ${C.rows.length} machines have fully recovered their investment.</p></div>
+      <div class="ms-card"><h4>Net return by equipment</h4>${bars(C.rows.slice().sort((a, b) => b.net - a.net).slice(0, 6), 'net', money, '#14B8A6')}</div></div>` },
+    eqreg: C => dtable('eqreg', [['Equipment', r => r.name, nm], ['Equipment ID', r => r.id, r => esc(r.id)], ['Branch', r => r.branch, r => esc(r.branch)], ['Category', r => r.category, r => esc(r.category)], ['Purchase date', r => r.purchaseDate, r => fd(r.purchaseDate)], ['Purchase cost', r => r.purchase, r => money(r.purchase), 1], ['Installation cost', r => r.installation, r => money(r.installation), 1], ['Total investment', r => r.investment, r => money(r.investment), 1], ['Status', r => r.status, r => stB(r.status)]], C.rows, { sort: 0 }),
+    eqroi: C => card('Equipment-wise ROI', dtable('eqroi', [['Equipment', r => r.name, nm], ['Branch', r => r.branch, r => esc(r.branch)], ['Investment', r => r.investment, r => money(r.investment), 1], ['Revenue', r => r.rev, r => money(r.rev), 1], ['Expenses', r => r.exp, r => money(r.exp), 1], ['Net return', r => r.net, r => money(r.net), 1], ['Recovered', r => r.recovered, r => money(r.recovered), 1], ['Remaining', r => r.remaining, r => money(r.remaining), 1], ['ROI', r => r.recovery, r => pc(r.recovery), 1]], C.rows, { sort: 8 }), 'ROI = net return ÷ investment for the selected months. Recovered is capped at the investment; any excess is not counted as recovery.') + card('ROI by equipment', bars(C.rows.slice().sort((a, b) => b.recovery - a.recovery), 'recovery', pc, '#4F46E5')),
+    eqrev: C => { const lab = MONTHS.map(m => m.month), key = S.metric, mon = lab.map((_, i) => EQ.filter(e => C.rows.some(r => r.id === e.id)).reduce((a, e) => a + e.m[key][i], 0)), fmt = key === 'rev' ? money : int, idx = lab.map((_, i) => i).filter(i => i >= S.m0 && i <= S.m1);
+      return `<div class="controls"><div class="field"><label>Measure</label><select data-eqf="metric"><option value="rev"${key === 'rev' ? ' selected' : ''}>Revenue</option><option value="proc"${key === 'proc' ? ' selected' : ''}>Procedure count</option></select></div></div>` + card('Monthly ' + (key === 'rev' ? 'revenue' : 'procedures') + ' trend', trend(idx.map(i => mon[i]), idx.map(i => lab[i]), fmt)) +
+        card('Monthly equipment-wise ' + (key === 'rev' ? 'revenue' : 'procedure count'), dtable('eqrev', [['Equipment', r => r.name, nm]].concat(idx.map(i => [lab[i].slice(0, 3), r => r.m[key][i], r => fmt(r.m[key][i]), 1])).concat([['Total', r => r[key === 'rev' ? 'rev' : 'proc'], r => '<b>' + fmt(r[key === 'rev' ? 'rev' : 'proc']) + '</b>', 1]]), C.rows, { sort: idx.length + 1 }), 'DEMO DATA: each machine\'s cumulative sample is spread across months using the sample monthly pattern (MRI uses its supplied monthly history).') },
+    eqexp: C => { const T = C.T, soon = C.rows.filter(r => r.status === 'Active' && r.due <= 30).length, mt = C.rows.filter(r => r.status !== 'Active').length; return `<div class="ms-grid g5">${kp('Total expenses', money(T.exp), period(C)) + kp('Operating expenses', money(T.op), 'running costs') + kp('Maintenance costs', money(T.mt), 'planned service') + kp('Repair expenses', money(T.rp), 'breakdown repairs') + kp('Upcoming maintenance', int(soon), (mt ? mt + ' under maintenance now · ' : '') + 'due within 30 days', soon || mt ? 'warn' : '')}</div>` +
+      card('Expenses & maintenance by equipment', dtable('eqexp', [['Equipment', r => r.name, nm], ['Branch', r => r.branch, r => esc(r.branch)], ['Operating', r => r.op, r => money(r.op), 1], ['Maintenance', r => r.mt, r => money(r.mt), 1], ['Repair', r => r.rp, r => money(r.rp), 1], ['Total', r => r.exp, r => '<b>' + money(r.exp) + '</b>', 1], ['Status', r => r.status, r => stB(r.status)], ['Last service', r => r.lastMaint, r => fd(r.lastMaint)], ['Next maintenance', r => r.due, r => `<span class="${r.due <= 30 ? 'eqx-due' : ''}">${fd(r.nextMaint)} · ${r.due < 0 ? 'overdue' : r.due + ' days'}</span>`]], C.rows, { sort: 8, }), 'DEMO DATA: the supplied sample has one combined expense figure per machine; it is split into operating, maintenance and repair using fixed category ratios.') },
+    eqrec: C => { const T = C.T, tot = T.investment ? T.recovered / T.investment * 100 : 0, pb = C.rows.filter(r => r.payback != null); return `<div class="ms-grid g5">${kp('Recovery', pc(tot), 'of total investment', 'hi') + kp('Investment recovered', money(T.recovered)) + kp('Remaining investment', money(T.remaining), '', 'warn') + kp('Avg payback period', pb.length ? (pb.reduce((a, r) => a + r.payback, 0) / pb.length).toFixed(1) + ' months' : '—', 'machines with positive return') + kp('Fully recovered', int(C.done), 'of ' + C.rows.length + ' machines')}</div>` +
+      card('Recovery and payback by equipment', dtable('eqrec', [['Equipment', r => r.name, nm], ['Investment', r => r.investment, r => money(r.investment), 1], ['Net return', r => r.net, r => money(r.net), 1], ['Recovery %', r => r.recovery, r => `<div class="eqx-mini"><u style="width:${Math.min(100, Math.max(0, r.recovery))}%"></u></div> ${pc(r.recovery)}`, 1], ['Remaining', r => r.remaining, r => money(r.remaining), 1], ['Est. payback', r => r.payback == null ? 9e9 : r.payback, r => r.payback == null ? 'Not available' : r.payback.toFixed(1) + ' months', 1], ['Status', r => r.net >= r.investment ? 0 : 1, r => r.net >= r.investment ? '<span class="pf-v ok">Recovered</span>' : '<span class="pf-v wl">In progress</span>']], C.rows, { sort: 3 }), 'Payback = investment ÷ average monthly net return over the selected months.') },
+    eqbr: C => { const all = (window.__SRIKARA_BRANCHES || []).slice(); uniq('branch').forEach(b => { if (!all.includes(b)) all.push(b) }); const rows = all.sort().map(b => { const x = C.rows.filter(r => r.branch === b); if (!x.length) return { b, none: true }; const t = x.reduce((a, r) => { a.inv += r.investment; a.rev += r.rev; a.exp += r.exp; a.net += r.net; return a }, { inv: 0, rev: 0, exp: 0, net: 0 }); return Object.assign({ b, n: x.length }, t, { roi: t.net / t.inv * 100 }) }), has = rows.filter(r => !r.none);
+      return card('Branch comparison', dtable('eqbr', [['Branch', r => r.b, r => esc(r.b)], ['Equipment', r => r.none ? -1 : r.n, r => r.none ? NA : int(r.n), 1], ['Investment', r => r.none ? -1 : r.inv, r => r.none ? NA : money(r.inv), 1], ['Revenue', r => r.none ? -1 : r.rev, r => r.none ? NA : money(r.rev), 1], ['Expenses', r => r.none ? -1 : r.exp, r => r.none ? NA : money(r.exp), 1], ['Net return', r => r.none ? -1 : r.net, r => r.none ? NA : money(r.net), 1], ['ROI', r => r.none ? -1 : r.roi, r => r.none ? NA : pc(r.roi), 1]], rows, { sort: 2 }), 'Branches without equipment records are shown as Not recorded, not as zero.') + `<div class="grid2">${card('Investment by branch', bars(has.map(r => ({ name: r.b, v: r.inv })), 'v', money, '#0F766E'))}${card('ROI by branch', bars(has.map(r => ({ name: r.b, v: r.roi })), 'v', pc, '#4F46E5'))}</div>` }
+  };
+
+  function render() { const C = calc(); Object.keys(TABS).forEach(t => { const h = document.getElementById(t + 'Dashboard'); if (h) h.innerHTML = bar(t) + `<div class="eqx-body">${VIEW[t](C)}</div>` });
+    if (focus) { const el = document.querySelector(`[data-eq-q="${focus}"]`); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) } } }
+  document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('[data-eqf]'); if (!f) return; const k = f.dataset.eqf; S[k] = /^m[01]$/.test(k) ? +f.value : f.value;
+    if (S.m0 > S.m1) { if (k === 'm0') S.m1 = S.m0; else S.m0 = S.m1 } focus = null; render() });
+  document.addEventListener('input', e => { const q = e.target.closest && e.target.closest('[data-eq-q]'); if (!q) return; S.q[q.dataset.eqQ] = q.value; focus = q.dataset.eqQ; render() });
+  document.addEventListener('click', e => { const t = e.target, c = t.closest ? t : null; if (!c) return; focus = null;
+    const th = c.closest('[data-eq-sort]'); if (th) { const [tab, i] = th.dataset.eqSort.split(':'), o = S.sort[tab]; S.sort[tab] = { i: +i, d: o && o.i === +i ? -o.d : (+i === 0 ? 1 : -1) }; render(); return }
+    const pk = c.closest('[data-eq-pick]'); if (pk) { S.equipment = pk.dataset.eqPick; render(); return }
+    if (c.closest('[data-eq-reset]')) { Object.assign(S, { branch: '', department: '', category: '', equipment: '', m0: 0, m1: 11, q: {}, sort: {} }); render(); return }
+    const ex = c.closest('[data-eq-export]'); if (ex && LAST[ex.dataset.eqExport]) { const L = LAST[ex.dataset.eqExport], q = v => '"' + String(v).replace(/"/g, '""') + '"', csv = [L.head].concat(L.rows).map(r => r.map(q).join(',')).join('\r\n'), a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + q('DEMO DATA – NOT ACTUAL HOSPITAL DATA') + '\r\n' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'equipment-' + ex.dataset.eqExport + '-demo.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+    const tab = c.closest('button[role="tab"]'); if (tab && /^t-eq(ov|reg|roi|rev|exp|rec|br)$/.test(tab.id)) setTimeout(render, 0) });
   render();
-  document.addEventListener('click', event => {
-    const target = event.target;
-    const tab = target && target.closest ? target.closest('button[role="tab"]') : null;
-    if (tab && tab.id === 't-eqroi') setTimeout(render, 0);
-  });
 })();
 
 /* =====================================================================
@@ -1292,7 +1114,7 @@ function drawMk(pn){
  const pbar = (p, e, c) => `<div class="mkbar"><i style="width:${Math.min(100, p)}%${c ? ';background:' + c : ''}"></i>${e ? `<b style="left:${Math.min(100, e)}%"></b>` : ''}</div>`;
  const kk = (l, v, n) => `<div class="mkk"><span>${l}</span><b>${v}</b><small>${n || '&nbsp;'}</small></div>`;
  const kp = (l, v, n) => `<div class="card"><p class="note" style="margin:0">${l}</p><p class="kpi">${v}</p><p class="note" style="margin:0">${n || '&nbsp;'}</p></div>`;
- const need = (l, w) => `<div class="card" style="border-style:dashed"><p class="note" style="margin:0">${l}</p><p class="kpi" style="font-size:16px">Data integration required</p><p class="note" style="margin:0">${w}</p></div>`;
+ const need = (l, w) => `<div class="card" style="border-style:dashed"><p class="note" style="margin:0">${l}</p><p class="kpi" style="font-size:16px">Awaiting report upload</p><p class="note" style="margin:0">${w}</p></div>`;
  const opt = (l, k, vals, all2) => `<div class="field"><label>${l}</label><select data-mk="${k}"><option value="">${all2}</option>${vals.map(v => `<option value="${q(v[0])}"${MK[k] === v[0] ? ' selected' : ''}>${q(v[1])}</option>`).join('')}</select></div>`;
  const mOpt = months.map(m => [m, m]).concat([['all', 'All loaded days']]);
  const filt = (extra, noExec) => `<div class="controls"><div class="field"><label>Period</label><select data-mk="month">${mOpt.map(v => `<option value="${v[0]}"${MK.month === v[0] ? ' selected' : ''}>${v[1]}</option>`).join('')}</select></div>${opt('Branch', 'loc', [...new Set(mrows.map(r => r.loc))].sort().map(v => [v, tc(v)]), 'All branches')}${noExec ? '' : opt('Executive', 'exec', [...new Set(mrows.map(ec))].sort().map(v => [v, v]), 'All executives')}${opt('OPD / IPD', 'kind', [['OPD', 'OPD'], ['IPD', 'IPD']], 'Both')}${extra || ''}<span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn ghost sm" id="mkcsv">Export (Excel / CSV)</button><button type="button" class="btn ghost sm" onclick="window.print()">Print / PDF</button></span></div>`;
@@ -1347,7 +1169,7 @@ function drawMk(pn){
   <div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Marketing team performance</h2><div class="field" style="flex-direction:row;align-items:center;gap:8px"><label>Sort by</label><select data-mk="sort">${[['ach', 'Highest achievement'], ['pts', 'Highest patient acquisition'], ['ipd', 'Highest IPD admissions'], ['rev', 'Highest revenue']].map(v => `<option value="${v[0]}"${MK.sort === v[0] ? ' selected' : ''}>${v[1]}</option>`).join('')}</select></div></div>
   <div class="lgscroll" style="margin-top:10px"><table><thead><tr><th class="l">Executive</th><th class="l">Branch</th><th>Target${dm}</th><th>Leads received${dm}</th><th>Patients acquired</th><th>Conversion${dm}</th><th>Achievement</th><th>OPD patients</th><th>IPD admissions</th><th>Revenue</th><th class="l">Status</th></tr></thead><tbody>${team.map(r => `<tr class="brrow${r.c === sel ? ' open' : ''}" data-ex="${q(r.c)}"><td class="l"><b class="docname">${q(r.c)}</b>${active(r.c) ? '' : ' <span class="tag">inactive</span>'}</td><td class="l">${tc(branch(r.c))}</td><td>${r.t ? N(r.t) : '—'}</td><td>${r.lead == null ? '—' : N(r.lead)}</td><td><b>${N(r.acq)}</b></td><td>${r.lead ? (100 * r.acq / r.lead).toFixed(0) + '%' : '—'}</td><td style="min-width:130px">${r.ach == null ? '—' : r.ach.toFixed(0) + '%' + pbar(r.ach, 100 * frac)}</td><td>${N(r.a.opd.size)}</td><td>${N(r.a.adm.size)}</td><td>${RS(r.a.net)}</td><td class="l">${sb(r.c)}</td></tr>`).join('')}</tbody></table></div></div>
   </div></details>` : ''}
-  ${MK.view === 'funnel' ? `<div class="grid2"><div class="card"><h2>Referral conversion funnel</h2><table class="btx"><tbody>${fun.map((f, i) => `<tr><td class="l">${f[0]}</td><td style="width:60%">${f[1] == null ? `<span class="note">Data integration required</span>` : `<b>${N(f[1])}</b>${i < 3 ? '' : ` <span class="note">(${allPts ? (100 * f[1] / allPts).toFixed(0) : 0}% of visited)</span>`}<span class="bar" style="width:${Math.max(3, 100 * f[1] / fmx)}%"></span>`}</td></tr>`).join('')}</tbody></table></div>
+  ${MK.view === 'funnel' ? `<div class="grid2"><div class="card"><h2>Referral conversion funnel</h2><table class="btx"><tbody>${fun.map((f, i) => `<tr><td class="l">${f[0]}</td><td style="width:60%">${f[1] == null ? `<span class="note">Awaiting report upload</span>` : `<b>${N(f[1])}</b>${i < 3 ? '' : ` <span class="note">(${allPts ? (100 * f[1] / allPts).toFixed(0) : 0}% of visited)</span>`}<span class="bar" style="width:${Math.max(3, 100 * f[1] / fmx)}%"></span>`}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h2>Marketing revenue</h2><table class="btx"><thead><tr><th class="l">Month</th><th>Patients</th><th>OPD revenue</th><th>IPD revenue</th><th>Total</th></tr></thead><tbody>${monthsTbl.map(m => `<tr><td class="l">${m.m}</td><td>${N(m.p)}</td><td>${RS(m.o)}</td><td>${RS(m.i)}</td><td><b>${RS(m.o + m.i)}</b></td></tr>`).join('')}</tbody></table></div></div>
   ` : ''}
   ${MK.view === 'sources' ? `<div class="card" style="margin-top:16px"><h2>Referral source analysis</h2><div style="overflow-x:auto"><table class="btx"><thead><tr><th class="l">Referral source</th><th>Referral bills</th><th>Patients</th><th>OPD patients</th><th>IPD admissions</th><th>Share of patients</th><th>Revenue</th></tr></thead><tbody>${sl.map(o => `<tr><td class="l">${tc(o.k)}</td><td>${N(o.n)}</td><td><b>${N(o.pts.size)}</b></td><td>${N(o.opd.size)}</td><td>${N(o.adm.size)}</td><td>${(100 * o.pts.size / sTot).toFixed(1)}%<span class="bar" style="width:${Math.max(3, 100 * o.pts.size / (sl[0].pts.size || 1))}%"></span></td><td>${RS(o.net)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Walk-ins excluded. Clinic and camp / health-event sources are not recorded separately in the data.</p></div>
@@ -1814,8 +1636,8 @@ function drawMk(pn){
 (function () {
   'use strict';
   let RT = { store: null, getBillRows: null };
-  const ROOT = { phov: 'phovDashboard', phsa: 'phsaDashboard', phbr: 'phbrDashboard', phgr: 'phgrDashboard', phst: 'phstDashboard', phit: 'phitDashboard' };
-  const TABS = { 't-phov': 'phov', 't-phsa': 'phsa', 't-phbr': 'phbr', 't-phgr': 'phgr', 't-phst': 'phst', 't-phit': 'phit' };
+  const ROOT = { phov: 'phovDashboard', phsa: 'phsaDashboard', phbr: 'phbrDashboard', phgr: 'phgrDashboard', phst: 'phstDashboard', phcs: 'phcsDashboard', phit: 'phitDashboard' };
+  const TABS = { 't-phov': 'phov', 't-phsa': 'phsa', 't-phbr': 'phbr', 't-phgr': 'phgr', 't-phst': 'phst', 't-phcs': 'phcs', 't-phit': 'phit' };
   const PH = { branch: '', type: '', tx: '', range: 'month', from: '', to: '', level: 'year', month: '' };
   const N = n => Math.round(n || 0).toLocaleString('en-IN');
   const C = n => { const a = Math.abs(n || 0); return a >= 1e7 ? (n / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (n / 1e5).toFixed(2) + ' L' : N(n); };
@@ -1891,6 +1713,37 @@ function drawMk(pn){
     ['RL500', 'Ringer Lactate 500 ml', 'IV Fluids', 42], ['DEXA4', 'Dexamethasone 4 mg injection', 'Injection', 14],
     ['HEPA5K', 'Heparin 5000 IU injection', 'Injection', 165], ['VITC500', 'Vitamin C 500 mg', 'Vitamins', 2]
   ];
+  const CURRENT_STOCK_BRANCHES = ['Boduppal', 'ECIL', 'Kompally', 'Lakdikapul', 'LB Nagar', 'Miyapur'];
+  const CURRENT_STOCK_SUMMARY = [
+    ['Boduppal', 'Central Store', 450, 33868, 2134494], ['Boduppal', 'OP Pharmacy', 320, 18450, 845600], ['Boduppal', 'IP Pharmacy', 280, 12650, 632500],
+    ['ECIL', 'Central Store', 390, 25600, 1525000], ['ECIL', 'OP Pharmacy', 290, 16800, 785000], ['ECIL', 'IP Pharmacy', 250, 11200, 560000],
+    ['Kompally', 'Central Store', 410, 29500, 1875000], ['Kompally', 'OP Pharmacy', 300, 17250, 845000], ['Kompally', 'IP Pharmacy', 260, 10800, 525000],
+    ['Lakdikapul', 'Central Store', 420, 31200, 1950000], ['Lakdikapul', 'OP Pharmacy', 350, 40387, 829037], ['Lakdikapul', 'IP Pharmacy', 270, 14500, 725000],
+    ['LB Nagar', 'Central Store', 380, 27800, 1680000], ['LB Nagar', 'OP Pharmacy', 310, 19600, 925000], ['LB Nagar', 'IP Pharmacy', 240, 12300, 615000],
+    ['Miyapur', 'Central Store', 400, 30500, 1890000], ['Miyapur', 'OP Pharmacy', 330, 21400, 1025000], ['Miyapur', 'IP Pharmacy', 300, 32663, 391469]
+  ];
+  const CURRENT_STOCK_RECORDS = [
+    ['Paracetamol 500mg', 'PARA500', 'Analgesic', 'B260100', '2026-12-03', 1814, 1.50, 'Boduppal', 'Central Store'],
+    ['Pantoprazole 40mg', 'PANT40', 'Gastro', 'B260101', '2026-12-22', 2969, 3.20, 'Lakdikapul', 'OP Pharmacy'],
+    ['Amoxicillin 500mg', 'AMOX500', 'Antibiotic', 'B260102', '2027-01-10', 3994, 6.50, 'Miyapur', 'IP Pharmacy'],
+    ['Azithromycin 500mg', 'AZIT500', 'Antibiotic', 'B260103', '2027-01-29', 4990, 12.00, 'Boduppal', 'Central Store'],
+    ['Ceftriaxone 1g Injection', 'CEFT1G', 'Antibiotic', 'B260104', '2027-02-17', 965, 28.00, 'Lakdikapul', 'OP Pharmacy'],
+    ['Metformin 500mg', 'METF500', 'Diabetic', 'B260105', '2027-03-08', 3910, 3.50, 'Miyapur', 'IP Pharmacy'],
+    ['Glimepiride 2mg', 'GLIM2', 'Diabetic', 'B260106', '2027-03-27', 4845, 6.00, 'Boduppal', 'Central Store'],
+    ['Amlodipine 5mg', 'AMLO5', 'Cardiac', 'B260107', '2027-04-15', 5770, 5.50, 'Lakdikapul', 'OP Pharmacy'],
+    ['Atorvastatin 10mg', 'ATOR10', 'Cardiac', 'B260108', '2027-05-04', 6685, 8.00, 'Miyapur', 'IP Pharmacy'],
+    ['Telmisartan 40mg', 'TELM40', 'Cardiac', 'B260109', '2027-05-23', 4580, 8.00, 'Boduppal', 'Central Store'],
+    ['Clopidogrel 75mg', 'CLOP75', 'Cardiac', 'B260110', '2027-06-11', 5485, 14.00, 'Lakdikapul', 'OP Pharmacy'],
+    ['Omeprazole 20mg', 'OMEP20', 'Gastro', 'B260111', '2027-06-30', 5431, 7.00, 'Miyapur', 'IP Pharmacy'],
+    ['Ondansetron 4mg', 'ONDA4', 'Gastro', 'B260112', '2027-07-19', 6316, 5.50, 'Boduppal', 'Central Store'],
+    ['Cetirizine 10mg', 'CETI10', 'Antihistamine', 'B260113', '2027-08-07', 7201, 2.00, 'Lakdikapul', 'OP Pharmacy'],
+    ['Montelukast 10mg', 'MONT10', 'Respiratory', 'B260114', '2027-08-26', 5056, 17.00, 'Miyapur', 'IP Pharmacy'],
+    ['Normal Saline 500ml', 'NS500', 'IV Fluids', 'B260115', '2027-09-14', 5911, 19.00, 'Boduppal', 'Central Store'],
+    ['Ringer Lactate 500ml', 'RL500', 'IV Fluids', 'B260116', '2027-10-03', 6756, 20.00, 'Lakdikapul', 'OP Pharmacy'],
+    ['Dexamethasone 4mg Injection', 'DEXA4', 'Injection', 'B260117', '2027-10-22', 7587, 19.00, 'Miyapur', 'IP Pharmacy'],
+    ['Heparin 5000 IU Injection', 'HEPA5K', 'Injection', 'B260118', '2027-11-10', 5412, 260.00, 'Boduppal', 'Central Store']
+  ];
+  const CURRENT_STOCK_STATUS_TOTALS = { Available: 1245, 'Low stock': 86, 'Near expiry': 124, Expired: 18, 'Out of stock': 42 };
   const DEMO_VENDORS = [
     'Apex Medico Distributors', 'Carewell Pharma Supplies', 'City Medical Agencies', 'Cipla Healthcare Supplies',
     'Deccan Surgical & Pharma', 'Emcure Pharmaceuticals', 'Gland Pharma Distributors', 'HealthFirst Agencies',
@@ -1900,10 +1753,11 @@ function drawMk(pn){
     'Torrent Medicare', 'Universal Drug House', 'Vijaya Medical Agencies', 'Wellness Pharma Supply',
     'Yashoda Pharma Traders', 'Zenith Healthcare', 'Zydus Lifescience Agency', 'Apollo Pharma Wholesale'
   ];
-  const DEMO_FILTER_DEFAULT = { range: 'year', from: '', to: '', q: '', vendor: '', item: '', category: '', branch: '', store: '' };
+  const DEMO_FILTER_DEFAULT = { range: 'year', from: '', to: '', q: '', vendor: '', item: '', category: '', branch: '', store: '', status: '' };
   const DEMO_FILTERS = {
     phgr: Object.assign({}, DEMO_FILTER_DEFAULT),
     phst: Object.assign({}, DEMO_FILTER_DEFAULT),
+    phcs: Object.assign({}, DEMO_FILTER_DEFAULT),
     phit: Object.assign({}, DEMO_FILTER_DEFAULT)
   };
   let DEMO_FILTER = DEMO_FILTERS.phgr;
@@ -1915,11 +1769,19 @@ function drawMk(pn){
     departmentConsumption: 85000, stockReturns: 45000, transfers: 125,
     closingStock: 3355000, lowStock: 42, outOfStock: 12, expired: 8, nearExpiry: 35
   };
-  const DEMO_STATUS_CLASS = { Approved: 'ok', Pending: 'wl', Rejected: 'rn', Cancelled: 'nv', 'Partially received': 'ok2' };
+  const DEMO_STATUS_CLASS = { Approved: 'ok', Pending: 'wl', Rejected: 'rn', Cancelled: 'nv', 'Partially received': 'ok2', 'In stock': 'ok', 'Low stock': 'wl', 'Reorder': 'wl', 'Near expiry': 'wl', 'Out of stock': 'rn', 'Expired': 'rn', Available: 'ok' };
   const DEMO_STATUS = status => `<span class="pf-v ${DEMO_STATUS_CLASS[status] || 'nv'}">${status}</span>`;
   const DEMO_BADGE = '<span class="pf-v ok2" style="margin-left:8px">DEMO DATA</span>';
   const RSD = value => '₹' + N(value);
   let PH_DEMO = null;
+  const inventoryFlags = (row, asOf) => {
+    const flags = [];
+    if (row.closing <= 0) flags.push('Out of stock');
+    else if (row.closing < 3500) flags.push('Low stock');
+    if (row.expiry < asOf) flags.push('Expired');
+    else if (row.expiry <= addDays(asOf, 90)) flags.push('Near expiry');
+    return flags.length ? flags : ['Available'];
+  };
   const demoAsOf = () => {
     const loaded = snaps();
     return loaded.length ? loaded[loaded.length - 1].asOf : new Date().toISOString().slice(0, 10);
@@ -1979,6 +1841,25 @@ function drawMk(pn){
         date: addDays(asOf, -(i % 30)), expiry: addDays(asOf, 18 + i * 19)
       };
     });
+    const stockStatusAllocation = {};
+    Object.keys(CURRENT_STOCK_STATUS_TOTALS).forEach(status => {
+      stockStatusAllocation[status] = apportion(CURRENT_STOCK_SUMMARY.map(row => row[2]), CURRENT_STOCK_STATUS_TOTALS[status]);
+    });
+    const currentStockSummary = CURRENT_STOCK_SUMMARY.map((row, i) => ({
+      branch: row[0], store: row[1], itemCount: row[2], quantity: row[3], stockValue: row[4],
+      lowStock: stockStatusAllocation['Low stock'][i],
+      nearExpiry: stockStatusAllocation['Near expiry'][i],
+      expired: stockStatusAllocation.Expired[i],
+      statusCounts: Object.keys(CURRENT_STOCK_STATUS_TOTALS).reduce((counts, status) => {
+        counts[status] = stockStatusAllocation[status][i];
+        return counts;
+      }, {})
+    }));
+    const currentStockItems = CURRENT_STOCK_RECORDS.map(row => ({
+      name: row[0], code: row[1], category: row[2], batch: row[3], expiry: row[4],
+      closing: row[5], unitRate: row[6], stockValue: Math.round(row[5] * row[6]),
+      branch: row[7], store: row[8], date: asOf
+    }));
     const stockValues = apportion(stockItems.map(row => row.closing * row.unitRate), DEMO_TOTALS.closingStock);
     stockItems.forEach((row, i) => { row.stockValue = stockValues[i]; row.unitRate = row.stockValue / row.closing; });
     [
@@ -2040,7 +1921,11 @@ function drawMk(pn){
       amount,
       items: 1 + i % 5
     }));
-    return PH_DEMO = { asOf, totals: DEMO_TOTALS, grns, vendors, stockItems, stockValues, batches, stockAlerts, performance, transfers, departmentConsumption, purchaseReturns };
+    return PH_DEMO = {
+      asOf, totals: DEMO_TOTALS, grns, vendors, stockItems, stockValues, batches, stockAlerts, performance, transfers,
+      departmentConsumption, purchaseReturns, currentStockSummary, currentStockItems,
+      currentStockStatusTotals: CURRENT_STOCK_STATUS_TOTALS
+    };
   }
   const demoRange = data => {
     if (DEMO_FILTER.range === 'custom') return [DEMO_FILTER.from || addDays(data.asOf, -29), DEMO_FILTER.to || data.asOf];
@@ -2054,14 +1939,15 @@ function drawMk(pn){
     const [from, to] = demoRange(data);
     const options = (values, key, all) => `<div class="field"><label>${all}</label><select data-phdemo="${key}"><option value="">All ${all.toLowerCase()}</option>${values.map(value => `<option value="${q(value)}"${DEMO_FILTER[key] === value ? ' selected' : ''}>${q(value)}</option>`).join('')}</select></div>`;
     return `<div class="controls">
-      <div class="field"><label>Date range</label><select data-phdemo="range">${[['today', 'Today'], ['week', 'Weekly'], ['month', 'Monthly'], ['year', 'Yearly'], ['custom', 'Custom date range']].map(([value, label]) => `<option value="${value}"${DEMO_FILTER.range === value ? ' selected' : ''}>${label}</option>`).join('')}</select></div>
-      ${DEMO_FILTER.range === 'custom' ? `<div class="field"><label>From</label><input type="date" data-phdemo="from" value="${q(DEMO_FILTER.from || from)}"></div><div class="field"><label>To</label><input type="date" data-phdemo="to" value="${q(DEMO_FILTER.to || to)}"></div>` : ''}
+      ${section !== 'phcs' ? `<div class="field"><label>Date range</label><select data-phdemo="range">${[['today', 'Today'], ['week', 'Weekly'], ['month', 'Monthly'], ['year', 'Yearly'], ['custom', 'Custom date range']].map(([value, label]) => `<option value="${value}"${DEMO_FILTER.range === value ? ' selected' : ''}>${label}</option>`).join('')}</select></div>` : ''}
+      ${section !== 'phcs' && DEMO_FILTER.range === 'custom' ? `<div class="field"><label>From</label><input type="date" data-phdemo="from" value="${q(DEMO_FILTER.from || from)}"></div><div class="field"><label>To</label><input type="date" data-phdemo="to" value="${q(DEMO_FILTER.to || to)}"></div>` : ''}
       <div class="field"><label>Search</label><input type="search" data-phdemo="q" value="${q(DEMO_FILTER.q)}" placeholder="${section === 'phgr' ? 'GRN, invoice, or vendor' : 'Item name or code'}"></div>
       ${section === 'phgr' ? options(data.vendors.map(row => row.name), 'vendor', 'Vendor') : ''}
-      ${section !== 'phgr' ? options(DEMO_ITEMS.map(row => row[1]), 'item', 'Item') : ''}
-      ${section !== 'phgr' ? options(Array.from(new Set(DEMO_ITEMS.map(row => row[2]))), 'category', 'Category') : ''}
-      ${options(DEMO_BRANCHES, 'branch', 'Branch')}
+      ${section !== 'phgr' ? options((section === 'phcs' ? data.currentStockItems.map(row => row.name) : DEMO_ITEMS.map(row => row[1])), 'item', 'Item') : ''}
+      ${section !== 'phgr' ? options(Array.from(new Set((section === 'phcs' ? data.currentStockItems.map(row => row.category) : DEMO_ITEMS.map(row => row[2])))), 'category', 'Category') : ''}
+      ${options(section === 'phcs' ? CURRENT_STOCK_BRANCHES : DEMO_BRANCHES, 'branch', 'Branch')}
       ${options(DEMO_STORES, 'store', 'Store')}
+      ${section === 'phcs' ? options(['Available', 'Low stock', 'Near expiry', 'Expired', 'Out of stock'], 'status', 'Stock status') : ''}
       <button type="button" class="btn ghost sm" data-phdemo-reset>Reset filters</button>
       <span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn ghost sm" data-phdemo-export>Export CSV (Excel-compatible)</button></span>
     </div>`;
@@ -2092,15 +1978,18 @@ function drawMk(pn){
       (!DEMO_FILTER.branch || row.branch === DEMO_FILTER.branch) &&
       (!DEMO_FILTER.store || row.store === DEMO_FILTER.store) && qmatch(row.name + ' ' + row.code);
     const stock = data.stockItems.filter(row => row.date >= from && row.date <= to && itemFilter(row));
+    const stockSource = id === 'phcs' ? data.currentStockItems : data.stockItems;
+    const currentStock = stockSource.filter(row => itemFilter(row) &&
+      (!DEMO_FILTER.status || inventoryFlags(row, data.asOf).includes(DEMO_FILTER.status)));
     const items = data.performance.filter(row => row.date >= from && row.date <= to && itemFilter(row));
     const purchaseReturns = data.purchaseReturns.filter(row => row.date >= from && row.date <= to &&
       (!DEMO_FILTER.vendor || row.vendor === DEMO_FILTER.vendor) &&
       (!DEMO_FILTER.branch || row.branch === DEMO_FILTER.branch) &&
       (!DEMO_FILTER.store || row.store === DEMO_FILTER.store) &&
       qmatch(row.no + ' ' + row.vendor));
-    let html = demoIntro(id === 'phgr' ? 'GRN and vendors' : id === 'phst' ? 'Stock management' : 'Item performance') +
+    let html = demoIntro(id === 'phgr' ? 'GRN and vendors' : id === 'phst' ? 'Stock management' : id === 'phcs' ? 'Current Stock Position' : 'Item performance') +
       demoFilters(data, id) +
-      `<p class="note">Sample data only · reporting date ${dlf(data.asOf)}. These figures are separate from live hospital records. GRN/vendor register totals are cumulative; stock-ledger movements and returns are period values.</p>`;
+      `<p class="note">${id === 'phcs' ? `DEMO DATA only · sample branch/store aggregates and batch records as of ${dlf(data.asOf)}. This separate sample inventory does not alter live hospital records.` : `Sample data only · reporting date ${dlf(data.asOf)}. These figures are separate from live hospital records. GRN/vendor register totals are cumulative; stock-ledger movements and returns are period values.`}</p>`;
     if (id === 'phgr') {
       const statusCounts = ['Approved', 'Pending', 'Rejected', 'Cancelled', 'Partially received'];
       const highest = selectedVendors.slice().sort((a, b) => b.outstanding - a.outstanding)[0] || { name: 'No matching vendors', outstanding: 0 };
@@ -2134,11 +2023,48 @@ function drawMk(pn){
         ${demoTable('Expired batch alerts', ['Item', 'Batch', 'Store', 'Expiry Date', 'Available', 'Status'], expired.map(row => [q(row.name), row.batch, row.store, dlf(row.expiry), N(row.closing), DEMO_STATUS('Rejected')]))}
         ${demoTable('Stock transfers between stores', ['Transfer No.', 'Date', 'Item', 'From Store', 'To Store', 'Quantity', 'Status'], transfers.map(row => [row.no, dlf(row.date), q(row.item.name), row.from, row.to, N(row.qty), DEMO_STATUS('Approved')]))}
         ${demoTable('Department-wise consumption', ['Department', 'Items Issued', 'Consumption Value'], data.departmentConsumption.map(row => [row.department, N(row.items), RSD(row.amount)]))}`;
+    } else if (id === 'phcs') {
+      const valueOf = row => Math.round(Math.max(0, row.closing) * row.unitRate);
+      const distinctCount = rows => new Set(rows.map(row => row.code)).size;
+      const available = currentStock.filter(row => row.closing > 0);
+      const branchSummary = data.currentStockSummary.filter(row =>
+        (!DEMO_FILTER.branch || row.branch === DEMO_FILTER.branch) &&
+        (!DEMO_FILTER.store || row.store === DEMO_FILTER.store));
+      const stockStatusBadge = row => inventoryFlags(row, data.asOf).map(status => {
+        const tone = status === 'Available' ? 'ok' : status === 'Expired' ? 'rn' : status === 'Out of stock' ? 'nv' : 'wl';
+        return `<span class="pf-v ${tone}">${status}</span>`;
+      }).join(' ');
+      const summaryCanBeApplied = !DEMO_FILTER.item && !DEMO_FILTER.category && !DEMO_FILTER.q && !DEMO_FILTER.status;
+      const currentValue = branchSummary.reduce((total, row) => total + row.stockValue, 0);
+      const currentQuantity = branchSummary.reduce((total, row) => total + row.quantity, 0);
+      const statusCount = status => summaryCanBeApplied
+        ? branchSummary.reduce((total, row) => total + row.statusCounts[status], 0)
+        : distinctCount(currentStock.filter(row => inventoryFlags(row, data.asOf).includes(status)));
+      const statusLabel = { Available: 'Available', 'Low stock': 'Low Stock', 'Near expiry': 'Near Expiry', Expired: 'Expired', 'Out of stock': 'Out of Stock' };
+      const rateText = row => '₹' + Number(row.unitRate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const hasStockData = currentStock.length > 0;
+      const hasItemFilter = !!(DEMO_FILTER.item || DEMO_FILTER.category || DEMO_FILTER.q || DEMO_FILTER.status || DEMO_FILTER.branch || DEMO_FILTER.store);
+      const unavailable = 'Data Not Available';
+      const stockTotals = summaryCanBeApplied ? branchSummary : [];
+      html += `<div class="mkkpis">${demoMetric('Total Available Stock Quantity', summaryCanBeApplied ? N(currentQuantity) : unavailable, 'latest demo branch/store totals · units')}${demoMetric('Total Stock Value', summaryCanBeApplied ? RSD(currentValue) : unavailable, 'provided sample branch/store valuation')}${demoMetric('Sample Items Listed', hasStockData || hasItemFilter ? N(distinctCount(available)) : unavailable, 'unique item records in the detail sample')}${demoMetric('Total Branches with Available Stock', summaryCanBeApplied ? N(new Set(stockTotals.map(row => row.branch)).size) : unavailable, 'filtered branch/store aggregates')}${demoMetric('Low Stock Items', N(statusCount('Low stock')), 'sample stock-status register')}${demoMetric('Near Expiry Items', N(statusCount('Near expiry')), 'sample stock-status register')}${demoMetric('Expired Items', N(statusCount('Expired')), 'sample stock-status register')}${demoMetric('Out of Stock Items', N(statusCount('Out of stock')), 'sample stock-status register')}</div>
+        <p class="note">Branch/store rows are the supplied full-inventory aggregates. The item table contains 19 sample batch records only, so it is a subset and does not sum to those full-inventory totals. Store assignments on those detail rows are generated demo placements. Status counts are sample totals distributed across branches/stores for filter interaction.</p>
+        ${demoTable('Stock status counts', ['Stock Status', 'Count'], ['Available', 'Low stock', 'Near expiry', 'Expired', 'Out of stock'].map(status => [statusLabel[status], N(statusCount(status))]), 'Sample catalog status totals; counts respond to branch/store and item filters where source detail is available.')}
+        ${demoTable('Branch-wise stock summary', ['Branch Name', 'Store Name', 'Total Items', 'Available Stock Quantity', 'Current Stock Value (₹)', 'Low Stock Items', 'Near Expiry Items', 'Expired Items'],
+          branchSummary.map((group, index) => {
+            const branchName = `<button type="button" class="btn ghost sm" data-phstock-branch="${index}">${q(group.branch)}</button>`;
+            const known = summaryCanBeApplied;
+            return [branchName, q(group.store), known ? N(group.itemCount) : unavailable, known ? N(group.quantity) : unavailable, known ? RSD(group.stockValue) : unavailable, known ? N(group.lowStock) : unavailable, known ? N(group.nearExpiry) : unavailable, known ? N(group.expired) : unavailable];
+          }), 'Provided complete branch/store demo aggregates. Item/category/search/status filters cannot be reconciled to this source, so aggregate values are marked unavailable when those filters are active.')}
+        ${card('Item-wise current stock', currentStock.length
+          ? tbl(['Medicine Name', 'Item Code', 'Category', 'Batch Number', 'Expiry Date', 'Available Quantity', 'Unit', 'Purchase Rate', 'Stock Value (₹)', 'Branch', 'Store', 'Stock Status'],
+            currentStock.map((row, index) => [`<button type="button" class="btn ghost sm" data-phstock-item="${index}">${q(row.name)}</button>`, row.code, q(row.category), q(row.batch), dlf(row.expiry), N(row.closing), 'Data Not Available', rateText(row), RSD(valueOf(row)), q(row.branch), q(row.store), stockStatusBadge(row)]))
+          : '<p class="note">No sample stock rows match these filters. Data Not Available.</p>',
+          'DEMO DATA only. Stock value is calculated from available quantity × purchase rate and rounded to the nearest rupee. The supplied item list does not include units; the store field is a generated demo placement.')}`;
     } else {
       const topQty = items.slice().sort((a, b) => b.sold - a.sold).slice(0, 10);
       const lowQty = items.slice().sort((a, b) => a.sold - b.sold).slice(0, 10);
       const topRevenue = items.slice().sort((a, b) => b.revenue - a.revenue).slice(0, 10);
-      const row = item => [q(item.name), item.code, q(item.category), N(item.sold), RSD(item.revenue), N(item.closing), DEMO_STATUS(item.status === 'In stock' ? 'Approved' : item.status === 'Near expiry' || item.status === 'Reorder' ? 'Pending' : 'Rejected'), item.movement];
+      const row = item => [q(item.name), item.code, q(item.category), N(item.sold), RSD(item.revenue), N(item.closing), DEMO_STATUS(item.status), item.movement];
       html += `<div class="mkkpis">${demoMetric('Items Analyzed', N(items.length), 'sample item master')}${demoMetric('Top 10 Selling Quantity', N(topQty.reduce((total, item) => total + item.sold, 0)), 'units sold', 'top-quantity')}${demoMetric('Top 10 Item Revenue', RSD(topRevenue.reduce((total, item) => total + item.revenue, 0)), 'highest revenue items', 'top-revenue')}${demoMetric('Fast-Moving Items', N(items.filter(item => item.movement === 'Fast-moving').length), 'high demand', 'fast')}${demoMetric('Slow-Moving Items', N(items.filter(item => item.movement === 'Slow-moving').length), 'low sales', 'slow')}${demoMetric('Low Stock / Near Expiry', N(items.filter(item => item.status === 'Reorder' || item.status === 'Near expiry').length), 'review required', 'item-alerts')}</div>
         ${demoTable('Top 10 selling medicines', ['Item Name', 'Item Code', 'Category', 'Quantity Sold', 'Revenue', 'Current Stock', 'Stock Status', 'Movement Type'], topQty.map(row))}
         ${demoTable('Top 10 items by revenue', ['Item Name', 'Item Code', 'Category', 'Quantity Sold', 'Revenue', 'Current Stock', 'Stock Status', 'Movement Type'], topRevenue.map(row))}
@@ -2150,6 +2076,23 @@ function drawMk(pn){
         ${demoTable('Items nearing expiry', ['Item', 'Code', 'Batch', 'Store', 'Expiry Date', 'Current Stock', 'Action'], data.batches.filter(item => item.expiry >= data.asOf && item.expiry <= addDays(data.asOf, 90) && itemFilter(item)).map(item => [q(item.name), item.code, item.batch, item.store, dlf(item.expiry), N(item.closing), DEMO_STATUS('Pending')]))}`;
     }
     host.innerHTML = html;
+    host.querySelectorAll('[data-phstock-item]').forEach(button => { button.onclick = () => {
+      const row = currentStock[Number(button.dataset.phstockItem)];
+      if (!row) return;
+      const value = Math.round(Math.max(0, row.closing) * row.unitRate);
+      const flags = inventoryFlags(row, data.asOf).join(', ');
+      drawer(`<h2 style="margin:0 0 4px">${q(row.name)} stock detail${DEMO_BADGE}</h2><p class="note">Sample batch record · expiry and purchase rate are demo values. Available unit is not specified.</p>`
+        + tbl(['Item', 'Code', 'Category', 'Batch', 'Expiry', 'Branch', 'Store (demo placement)', 'Available', 'Unit', 'Purchase Rate', 'Stock Value', 'Status'],
+          [[q(row.name), row.code, q(row.category), q(row.batch), dlf(row.expiry), q(row.branch), q(row.store), N(row.closing), 'Data Not Available', '₹' + Number(row.unitRate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), RSD(value), q(flags)]]));
+    }; });
+    host.querySelectorAll('[data-phstock-branch]').forEach(button => { button.onclick = () => {
+      const group = branchSummary[Number(button.dataset.phstockBranch)];
+      if (!group) return;
+      const rows = currentStock.filter(row => row.branch === group.branch && row.store === group.store);
+      drawer(`<h2 style="margin:0 0 4px">${q(group.branch)} · ${q(group.store)} stock${DEMO_BADGE}</h2><p class="note">Complete sample branch/store aggregate: ${N(group.itemCount)} items · ${N(group.quantity)} units · ${RSD(group.stockValue)}. Detail table shows only provided sample item records for this location.</p>`
+        + tbl(['Item', 'Code', 'Batch', 'Expiry', 'Available Quantity', 'Purchase Rate', 'Stock Value', 'Status'],
+          rows.map(row => [q(row.name), row.code, q(row.batch), dlf(row.expiry), N(row.closing), '₹' + Number(row.unitRate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), RSD(Math.round(Math.max(0, row.closing) * row.unitRate)), q(inventoryFlags(row, data.asOf).join(', '))])));
+    }; });
     host.querySelectorAll('[data-phdemo]').forEach(control => {
       const update = () => {
         DEMO_FILTER[control.dataset.phdemo] = control.value;
@@ -2166,7 +2109,7 @@ function drawMk(pn){
     });
     const reset = host.querySelector('[data-phdemo-reset]');
     if (reset) reset.onclick = () => {
-      Object.assign(DEMO_FILTER, { range: 'year', from: '', to: '', q: '', vendor: '', item: '', category: '', branch: '', store: '' });
+      Object.assign(DEMO_FILTER, { range: 'year', from: '', to: '', q: '', vendor: '', item: '', category: '', branch: '', store: '', status: '' });
       drawDemoSection(host, id);
     };
     const exportButton = host.querySelector('[data-phdemo-export]');
@@ -2250,7 +2193,7 @@ function drawMk(pn){
 
   function draw(id) {
     const host = document.getElementById(ROOT[id]); if (!host) return;
-    if (id === 'phgr' || id === 'phst' || id === 'phit') { drawDemoSection(host, id); return; }
+    if (id === 'phgr' || id === 'phst' || id === 'phcs' || id === 'phit') { drawDemoSection(host, id); return; }
     if (!RT.store) return;
     try {
       const ss = snaps(); if (!ss.length) { host.innerHTML = card('No management report loaded', '<p class="note" style="margin:0">Pharmacy sales come from the management dashboard report.</p>'); return; }
@@ -2460,15 +2403,16 @@ function drawMk(pn){
     return ID = { asOf, sales, stock, share };
   }
   const BS = { preset: '30', from: '', to: '', branch: '', item: '', cat: '', store: '', status: '', sel: 'PARA500', top: 'Boduppal', fast: 15, normal: 7.5, slow: 2, nonDays: 30, overDays: 90, shortDays: 7 };
+  const CS = { item: 'PARA500', category: '', branches: BR.slice(), store: '', status: '' };
   const STAT = ['Fast Moving', 'Normal Moving', 'Slow Moving', 'Very Slow Moving', 'Non-Moving'];
   const SCOL = { 'Fast Moving': 'ok', 'Normal Moving': 'ok2', 'Slow Moving': 'wl', 'Very Slow Moving': 'rn', 'Non-Moving': 'nv' };
   const classify = (avg, qty, since) => qty === 0 || since >= BS.nonDays && qty === 0 ? 'Non-Moving' : avg >= BS.fast ? 'Fast Moving' : avg >= BS.normal ? 'Normal Moving' : avg >= BS.slow ? 'Slow Moving' : 'Very Slow Moving';
   function range(D) { let to = D.asOf, from = addDays(to, -(+BS.preset - 1)); if (BS.preset === 'custom') { to = BS.to || D.asOf; from = BS.from || addDays(to, -29); } const a = Math.max(0, H - 1 - diff(D.asOf, from)), z = Math.min(H - 1, H - 1 - diff(D.asOf, to)); return { from, to, a, z, days: Math.max(1, z - a + 1) }; }
-  function rowsFor(D) {
-    const r = range(D), out = [];
-    ITEMS.forEach(it => { const code = it[0]; BR.forEach(b => { const s = D.sales[code][b], sh = BS.store === 'OP Pharmacy' ? D.share[code] : BS.store === 'IP Pharmacy' ? 1 - D.share[code] : 1, part = s.slice(r.a, r.z + 1).map(v => BS.store === 'OP Pharmacy' ? Math.round(v * sh) : BS.store === 'IP Pharmacy' ? v - Math.round(v * D.share[code]) : v); const qty = part.reduce((a, v) => a + v, 0);
-      let li = -1; for (let d = r.z; d >= 0; d--) { const v = BS.store === 'OP Pharmacy' ? Math.round(s[d] * D.share[code]) : BS.store === 'IP Pharmacy' ? s[d] - Math.round(s[d] * D.share[code]) : s[d]; if (v > 0) { li = d; break; } }
-      const last = li >= 0 ? addDays(D.asOf, -(H - 1 - li)) : '', since = li >= 0 ? diff(r.to, last) : 999, avg = qty / r.days, stockQ = BS.store === 'OP Pharmacy' ? Math.round(D.stock[code][b] * D.share[code]) : BS.store === 'IP Pharmacy' ? D.stock[code][b] - Math.round(D.stock[code][b] * D.share[code]) : D.stock[code][b], status = classify(avg, qty, since), cover = avg > 0 ? stockQ / avg : (stockQ > 0 ? Infinity : 0);
+  function rowsFor(D, storeFilter) {
+    const r = range(D), out = [], selectedStore = storeFilter === undefined ? BS.store : storeFilter;
+    ITEMS.forEach(it => { const code = it[0]; BR.forEach(b => { const s = D.sales[code][b], sh = selectedStore === 'OP Pharmacy' ? D.share[code] : selectedStore === 'IP Pharmacy' ? 1 - D.share[code] : 1, part = s.slice(r.a, r.z + 1).map(v => selectedStore === 'OP Pharmacy' ? Math.round(v * sh) : selectedStore === 'IP Pharmacy' ? v - Math.round(v * D.share[code]) : v); const qty = part.reduce((a, v) => a + v, 0);
+      let li = -1; for (let d = r.z; d >= 0; d--) { const v = selectedStore === 'OP Pharmacy' ? Math.round(s[d] * D.share[code]) : selectedStore === 'IP Pharmacy' ? s[d] - Math.round(s[d] * D.share[code]) : s[d]; if (v > 0) { li = d; break; } }
+      const last = li >= 0 ? addDays(D.asOf, -(H - 1 - li)) : '', since = li >= 0 ? diff(r.to, last) : 999, avg = qty / r.days, stockQ = selectedStore === 'OP Pharmacy' ? Math.round(D.stock[code][b] * D.share[code]) : selectedStore === 'IP Pharmacy' ? D.stock[code][b] - Math.round(D.stock[code][b] * D.share[code]) : D.stock[code][b], status = classify(avg, qty, since), cover = avg > 0 ? stockQ / avg : (stockQ > 0 ? Infinity : 0);
       const over = ['Slow Moving', 'Very Slow Moving', 'Non-Moving'].includes(status) && cover >= BS.overDays && stockQ > 0, short = ['Fast Moving', 'Normal Moving'].includes(status) && cover <= BS.shortDays;
       out.push({ code, name: it[1], cat: it[2], price: it[3], branch: b, qty, rev: qty * it[3], stock: stockQ, avg, last, since, status, cover, over, short, daily: part }); }); });
     return { rows: out, r };
@@ -2478,6 +2422,16 @@ function drawMk(pn){
     let rows = all.filter(x => (!BS.branch || x.branch === BS.branch) && (!BS.item || x.name === BS.item) && (!BS.cat || x.cat === BS.cat) && (!BS.status || x.status === BS.status));
     const sum = (a, f) => a.reduce((s, x) => s + x[f], 0), cnt = s => rows.filter(x => x.status === s).length;
     const selItem = ITEMS.find(i => i[0] === BS.sel) || ITEMS[0], selRows = all.filter(x => x.code === selItem[0]);
+    const compareChoices = ITEMS.filter(item => !CS.category || item[2] === CS.category);
+    const compareItem = compareChoices.find(item => item[0] === CS.item) || compareChoices[0];
+    const compareState = row => row.stock <= 0 ? 'No stock' : row.short ? 'Low stock' : row.over ? 'Excess stock' : 'Available';
+    const compareAllRows = compareItem ? rowsFor(D, CS.store).rows
+      .filter(row => row.code === compareItem[0] && CS.branches.includes(row.branch)) : [];
+    const compareRows = compareAllRows.filter(row => !CS.status || compareState(row) === CS.status)
+      .sort((a, b) => BR.indexOf(a.branch) - BR.indexOf(b.branch));
+    const rankedStock = compareRows.filter(row => row.stock > 0).slice().sort((a, b) => b.stock - a.stock);
+    const compareQuantity = compareRows.reduce((total, row) => total + Math.max(0, row.stock), 0);
+    const compareBadge = status => `<span class="pf-v ${status === 'Available' ? 'ok' : status === 'Low stock' ? 'wl' : status === 'Excess stock' ? 'rn' : 'nv'}">${status}</span>`;
     const badge = s => `<span class="pf-v ${SCOL[s]}">${s}</span>`, perItem = {}; all.forEach(x => { (perItem[x.code] = perItem[x.code] || []).push(x); });
     const brTot = BR.map(b => { const a = all.filter(x => x.branch === b); return { b, qty: sum(a, 'qty'), rev: sum(a, 'rev'), stock: sum(a, 'stock') }; }), rankQ = brTot.slice().sort((a, b) => b.qty - a.qty).map(x => x.b), rankR = brTot.slice().sort((a, b) => b.rev - a.rev).map(x => x.b);
     const overs = rows.filter(x => x.over), shorts = rows.filter(x => x.short), nons = rows.filter(x => x.status === 'Non-Moving');
@@ -2487,7 +2441,38 @@ function drawMk(pn){
     host.__sets = { fast: all.filter(x => x.status === 'Fast Moving'), slow: all.filter(x => x.status === 'Slow Moving' || x.status === 'Very Slow Moving'), non: all.filter(x => x.status === 'Non-Moving'), over: all.filter(x => x.over), short: all.filter(x => x.short) };
     const flat = h => `<div class="lgscroll" style="max-height:${h || 420}px"><table><thead><tr><th class="l">Item name</th><th class="l">Code</th><th class="l">Category</th><th class="l">Branch</th><th>Quantity sold</th><th>Sales revenue</th><th>Current stock</th><th>Avg daily sales</th><th>Last sale date</th><th>Days since sale</th><th class="l">Movement status</th></tr></thead><tbody>`;
     const frow = x => `<tr><td class="l"><b>${x.name}</b></td><td class="l">${x.code}</td><td class="l">${x.cat}</td><td class="l">${x.branch}</td><td>${N(x.qty)}</td><td>${RS(x.rev)}</td><td>${N(x.stock)}</td><td>${x.avg.toFixed(1)}</td><td>${x.last ? dlf(x.last) : 'before ' + dlf(addDays(D.asOf, -(H - 1)))}</td><td>${x.since === 999 ? '> ' + H : x.since}</td><td class="l">${badge(x.status)}</td></tr>`;
-    host.innerHTML = banner('Branches, medicines, sales, stock and purchase orders here are generated demo figures.') + `<div class="controls"><div class="field"><label>Date range</label><select data-b="preset">${[['7', 'Last 7 days'], ['14', 'Last 14 days'], ['30', 'Last 30 days'], ['60', 'Last 60 days'], ['90', 'Last 90 days'], ['custom', 'Custom range']].map(p => `<option value="${p[0]}"${BS.preset === p[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></div>${BS.preset === 'custom' ? `<div class="field"><label>From</label><input type="date" data-b="from" value="${q(BS.from || r.from)}"></div><div class="field"><label>To</label><input type="date" data-b="to" value="${q(BS.to || r.to)}"></div>` : ''}${opt(BS, 'Branch', 'branch', BR, 'All branches').replace('data-s', 'data-b')}${opt(BS, 'Medicine / item', 'item', items, 'All medicines').replace('data-s', 'data-b')}${opt(BS, 'Category', 'cat', cats, 'All categories').replace('data-s', 'data-b')}${opt(BS, 'Store', 'store', ['OP Pharmacy', 'IP Pharmacy'], 'All stores').replace('data-s', 'data-b')}${opt(BS, 'Movement status', 'status', STAT, 'All statuses').replace('data-s', 'data-b')}<button type="button" class="btn ghost sm" id="rs">Reset</button><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn ghost sm" id="csv">Export (Excel / CSV)</button><button type="button" class="btn ghost sm" onclick="window.print()">Print / PDF</button></span></div>
+    const compareControls = `<div class="controls" style="margin-top:12px">
+      <div class="field"><label>Item / Medicine</label><select data-cs="item">${compareChoices.map(item => `<option value="${item[0]}"${compareItem && compareItem[0] === item[0] ? ' selected' : ''}>${q(item[1])}</option>`).join('')}</select></div>
+      <div class="field"><label>Category</label><select data-cs="category"><option value="">All categories</option>${cats.map(category => `<option value="${q(category)}"${CS.category === category ? ' selected' : ''}>${q(category)}</option>`).join('')}</select></div>
+      <div class="field"><label>Store</label><select data-cs="store"><option value="">All stores</option>${['OP Pharmacy', 'IP Pharmacy'].map(store => `<option value="${store}"${CS.store === store ? ' selected' : ''}>${store}</option>`).join('')}</select></div>
+      <div class="field"><label>Stock status</label><select data-cs="status">${[['', 'All statuses'], ['Low stock', 'Low stock'], ['Excess stock', 'Excess stock'], ['No stock', 'No stock'], ['Available', 'Available']].map(([value, label]) => `<option value="${value}"${CS.status === value ? ' selected' : ''}>${label}</option>`).join('')}</select></div>
+      <details class="dept" style="margin:0"><summary><span class="dname">Branches (${CS.branches.length} selected)</span></summary><div class="inner" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px">${BR.map(branch => `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-cs-branch="${q(branch)}"${CS.branches.includes(branch) ? ' checked' : ''}>${q(branch)}</label>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" data-cs-select="all">Select all</button><button type="button" class="btn ghost sm" data-cs-select="none">Clear</button></div></div></details>
+      <button type="button" class="btn ghost sm" data-cs-reset>Reset comparison</button>
+      <span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn ghost sm" id="stockCompareCsv">Export comparison CSV</button><button type="button" class="btn ghost sm" onclick="window.print()">Print / PDF</button></span>
+    </div>`;
+    const compareStateNote = 'Low stock means at most ' + BS.shortDays + ' days of sample sales cover; excess means at least ' + BS.overDays + ' days. Quantities are generated demo stock. Purchase rates are not supplied, so sales prices are not used to invent stock values.';
+    const compareMatrix = CS.branches.length && compareItem
+      ? tbl(['Item / Medicine Name', 'Item Code', 'Category', ...CS.branches.flatMap(branch => [q(branch) + ' · Available Quantity', q(branch) + ' · Stock Value (₹)']), 'Total Available Quantity (recorded)', 'Total Stock Value (₹)'],
+        [[q(compareItem[1]), compareItem[0], q(compareItem[2]), ...CS.branches.flatMap(branch => {
+          const record = compareAllRows.find(row => row.branch === branch);
+          if (!record) return ['Data Not Available', 'Data Not Available'];
+          if (CS.status && compareState(record) !== CS.status) return ['Excluded by status filter', 'Excluded by status filter'];
+          return [N(Math.max(0, record.stock)), 'Data Not Available'];
+        }), N(compareQuantity), 'Data Not Available']])
+      : '<p class="note">Select one or more branches to compare.</p>';
+    const compareAvailability = compareRows.length
+      ? tbl(['Branch', 'Available Quantity', 'Stock Value (₹)', 'Stock Status', 'Availability'],
+        compareRows.map(row => [q(row.branch), N(Math.max(0, row.stock)), 'Data Not Available', compareBadge(compareState(row)), row.stock > 0 ? 'Available in demo sample' : 'No stock in demo sample']))
+      : '<p class="note">No branch stock rows match these comparison filters.</p>';
+    const compareQuantityChart = compareRows.length
+      ? bars(compareRows.map(row => ({ l: row.branch, v: Math.max(0, row.stock), tip: N(Math.max(0, row.stock)) + ' units · ' + compareState(row) })), value => N(value) + ' units', '#0D9488')
+      : '<p class="note">No branch stock rows match these comparison filters.</p>';
+    const compareSummary = `<div class="mkkpis">${kk('Total Available Quantity', CS.branches.length ? N(compareQuantity) : 'Data Not Available', compareRows.length + ' matching branch records')}${kk('Total Stock Value', 'Data Not Available', 'purchase rate not supplied')}${kk('Highest Stock Branch', rankedStock.length ? q(rankedStock[0].branch) : 'Data Not Available', rankedStock.length ? N(rankedStock[0].stock) + ' units' : '')}${kk('Lowest Stock Branch', rankedStock.length ? q(rankedStock[rankedStock.length - 1].branch) : 'Data Not Available', rankedStock.length ? N(rankedStock[rankedStock.length - 1].stock) + ' units' : '')}${kk('Low Stock Branches', CS.branches.length ? N(compareRows.filter(row => compareState(row) === 'Low stock').length) : 'Data Not Available', 'at or below ' + BS.shortDays + ' days cover')}${kk('Excess Stock Branches', CS.branches.length ? N(compareRows.filter(row => compareState(row) === 'Excess stock').length) : 'Data Not Available', 'at or above ' + BS.overDays + ' days cover')}</div>`;
+    const stockComparisonPanel = `<div class="card" style="margin-top:16px"><h2>Branch Item Comparison${DEMO}</h2><p class="note">Compare current sample stock for the same medicine across selected branches. As of ${dlf(D.asOf)}.</p>${compareControls}${compareSummary}
+      <div class="grid2">${card('Branch-wise stock quantity', compareQuantityChart, compareStateNote)}${card('Branch-wise stock value (₹)', '<p class="note">Data Not Available. This demo comparison source has no purchase-rate field. Sales prices are not an inventory valuation basis.</p>', 'No stock-value chart is drawn until purchase rates are available.')}</div>
+      ${card('Side-by-side branch comparison', compareMatrix, 'Quantities total only the selected branch records that match the status filter. Missing records are never treated as zero; zero-stock records are shown explicitly.')}
+      ${card('Availability, low stock and excess stock by branch', compareAvailability, compareStateNote)}</div>`;
+    host.innerHTML = banner('Branches, medicines, sales, stock and purchase orders here are generated demo figures.') + stockComparisonPanel + `<div class="controls"><div class="field"><label>Date range</label><select data-b="preset">${[['7', 'Last 7 days'], ['14', 'Last 14 days'], ['30', 'Last 30 days'], ['60', 'Last 60 days'], ['90', 'Last 90 days'], ['custom', 'Custom range']].map(p => `<option value="${p[0]}"${BS.preset === p[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></div>${BS.preset === 'custom' ? `<div class="field"><label>From</label><input type="date" data-b="from" value="${q(BS.from || r.from)}"></div><div class="field"><label>To</label><input type="date" data-b="to" value="${q(BS.to || r.to)}"></div>` : ''}${opt(BS, 'Branch', 'branch', BR, 'All branches').replace('data-s', 'data-b')}${opt(BS, 'Medicine / item', 'item', items, 'All medicines').replace('data-s', 'data-b')}${opt(BS, 'Category', 'cat', cats, 'All categories').replace('data-s', 'data-b')}${opt(BS, 'Store', 'store', ['OP Pharmacy', 'IP Pharmacy'], 'All stores').replace('data-s', 'data-b')}${opt(BS, 'Movement status', 'status', STAT, 'All statuses').replace('data-s', 'data-b')}<button type="button" class="btn ghost sm" id="rs">Reset</button><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn ghost sm" id="csv">Export (Excel / CSV)</button><button type="button" class="btn ghost sm" onclick="window.print()">Print / PDF</button></span></div>
     <p class="note" style="margin:6px 2px 0">Period: ${dlf(r.from)} to ${dlf(r.to)} (${r.days} days). Every comparison below uses this period.</p>
     <details class="dept" style="margin-top:10px"><summary><span class="dname">Movement thresholds (configurable)</span></summary><div class="inner" style="padding:12px 16px"><div class="controls" style="border:0;padding:0;box-shadow:none">${thr('fast', 'Fast moving at or above (units / day)', .5)}${thr('normal', 'Normal moving at or above', .5)}${thr('slow', 'Slow moving at or above', .5)}${thr('nonDays', 'Non-moving if no sale in (days)')}${thr('overDays', 'Overstock if stock covers (days)')}${thr('shortDays', 'Shortage if stock covers up to (days)')}</div><p class="note" style="margin:8px 0 0">Below the slow threshold but above zero is Very Slow Moving. Movement is decided by sales only; low stock never makes an item slow-moving.</p></div></details>
     <div class="mkkpis" style="margin-top:12px">${kk('Medicines compared', N(new Set(rows.map(x => x.code)).size), BR.length + ' branches')}${kk('Fast moving (item-branch)', N(cnt('Fast Moving')), '', 'fast', '#047857')}${kk('Slow / very slow', N(cnt('Slow Moving') + cnt('Very Slow Moving')), '', 'slow', '#B45309')}${kk('Non-moving', N(cnt('Non-Moving')), 'no sale in the period', 'non', '#B91C1C')}${kk('Overstock flags', N(overs.length), 'low sales, high stock', 'over')}${kk('Stock shortage flags', N(shorts.length), 'high sales, low stock', 'short')}${kk('Transfer suggestions', N(sugg.length), 'suggestions only')}</div>
@@ -2502,6 +2487,39 @@ function drawMk(pn){
     ${card('Non-moving items', nons.length ? flat(300) + nons.sort((a, b) => b.since - a.since).map(frow).join('') + '</tbody></table></div>' : '<p class="note">No non-moving items for these filters.</p>', 'No sale in the period. The last sale date and the days since it are shown.')}
     ${card('Inter-branch stock transfer suggestions', sugg.length ? tbl(['Medicine', 'Move from', 'Move to', 'Suggested quantity', 'Value', 'Stock cover at source', 'Stock cover at destination'], sugg.sort((a, b) => b.value - a.value).slice(0, 40).map(s => [s.name, s.from, '<b>' + s.to + '</b>', '<b>' + N(s.qty) + '</b>', RS(s.value), isFinite(s.fromCover) ? s.fromCover.toFixed(0) + ' d' : 'no sales', s.toCover.toFixed(1) + ' d'])) : '<p class="note">No transfer suggestions for this period.</p>', 'Suggestions only. Nothing is transferred. A branch keeps 30 days of its own sales and the destination is topped up to 30 days.')}
     ${card('Item-wise branch comparison', flat(520) + rows.slice().sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : BR.indexOf(a.branch) - BR.indexOf(b.branch)).slice(0, 400).map(frow).join('') + '</tbody></table></div>', N(rows.length) + ' item and branch rows' + (rows.length > 400 ? ', first 400 shown' : '') + '. Click a header to sort.')}`;
+    host.querySelectorAll('[data-cs]').forEach(control => { control.onchange = () => {
+      CS[control.dataset.cs] = control.value;
+      if (control.dataset.cs === 'category') {
+        const allowed = ITEMS.filter(item => !CS.category || item[2] === CS.category);
+        if (!allowed.some(item => item[0] === CS.item)) CS.item = allowed.length ? allowed[0][0] : '';
+      }
+      drawBI(host);
+    }; });
+    host.querySelectorAll('[data-cs-branch]').forEach(control => { control.onchange = () => {
+      CS.branches = Array.from(host.querySelectorAll('[data-cs-branch]:checked')).map(item => item.dataset.csBranch);
+      drawBI(host);
+    }; });
+    host.querySelectorAll('[data-cs-select]').forEach(button => { button.onclick = () => {
+      CS.branches = button.dataset.csSelect === 'all' ? BR.slice() : [];
+      drawBI(host);
+    }; });
+    const resetComparison = host.querySelector('[data-cs-reset]');
+    if (resetComparison) resetComparison.onclick = () => {
+      Object.assign(CS, { item: 'PARA500', category: '', branches: BR.slice(), store: '', status: '' });
+      drawBI(host);
+    };
+    const stockCsv = host.querySelector('#stockCompareCsv');
+    if (stockCsv) stockCsv.onclick = () => {
+      const csvCell = value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+      const lines = [
+        ['DEMO DATA - BRANCH ITEM STOCK COMPARISON'].map(csvCell).join(','),
+        ['Item / Medicine', 'Item Code', 'Category', 'Branch', 'Available Quantity', 'Stock Value (₹)', 'Stock Status'].map(csvCell).join(',')
+      ].concat(compareRows.map(row => [row.name, row.code, row.cat, row.branch, N(Math.max(0, row.stock)), 'Data Not Available', compareState(row)].map(csvCell).join(',')));
+      const url = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url; link.download = 'pharmacy-branch-item-comparison-demo.csv'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
     host.querySelectorAll('[data-b]').forEach(s2 => { s2.onchange = () => { BS[s2.dataset.b] = s2.value; drawBI(host); }; });
     host.querySelectorAll('[data-t]').forEach(i2 => { i2.onchange = () => { BS[i2.dataset.t] = +i2.value; drawBI(host); }; });
     host.querySelectorAll('[data-go]').forEach(c => { c.onclick = () => { const k = c.dataset.go, t = { fast: 'Fast-moving products', slow: 'Slow and very slow moving products', non: 'Non-moving products', over: 'Overstocked items', short: 'Items with a stock shortage' }; drawer(`<h2 style="margin:0 0 4px">${t[k]}${DEMO}</h2><p class="note">${dlf(r.from)} to ${dlf(r.to)} · ${N(host.__sets[k].length)} item and branch rows</p>` + flat(10000) + host.__sets[k].slice().sort((a, b) => b.qty - a.qty).map(frow).join('') + '</tbody></table></div>'); }; });
@@ -2514,4 +2532,393 @@ function drawMk(pn){
   window.__PRESCO_ENHANCER_READY = payload => { if (typeof prev === 'function') prev(payload); RT = payload || RT; Object.keys(ROOT).forEach(draw); };
   document.addEventListener('click', e => { const b = e.target.closest('button[role="tab"]'); if (b && TABS[b.id] && RT.store) setTimeout(() => draw(TABS[b.id]), 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const d = document.getElementById('pdDrawer'); if (d) d.innerHTML = ''; } });
+})();
+
+/* Trend charts: a line needs 2+ points. With one month, show the value instead of a lone dot. */
+(function () {
+  function fix(root) {
+    root.querySelectorAll('.pf-trend-card svg:not([data-tfix])').forEach(function (svg) {
+      svg.setAttribute('data-tfix', '1');
+      var xs = {}; svg.querySelectorAll('circle').forEach(function (c) { xs[c.getAttribute('cx')] = 1 });
+      if (Object.keys(xs).length >= 2) return;
+      var lbl = Array.from(svg.querySelectorAll('text')).map(function (t) { return t.textContent.trim() });
+      var month = lbl.filter(function (t) { return /^[A-Z][a-z]{2} \d{2}$/.test(t) })[0] || 'this month';
+      var d = document.createElement('div'); d.className = 'pf-trend-empty';
+      d.innerHTML = '<b>' + month.replace(/^([A-Z][a-z]{2}) (\d{2})$/, '$1 20$2') + '</b><span>Only one month of data in this selection, so a trend line is not meaningful yet. Widen the date filter to see the trend.</span>';
+      svg.style.display = 'none'; svg.parentNode.insertBefore(d, svg.nextSibling);
+    });
+  }
+  new MutationObserver(function () { fix(document) }).observe(document.body, { childList: true, subtree: true });
+  fix(document);
+})();
+
+/* =====================================================================
+   MASTER DASHBOARD - Srikara Hospitals, all branches combined.
+   Live: bill register, IP admissions and discharges. DEMO DATA: pharmacy
+   stock position and marketing target (kept separate from live records).
+   Every total is the sum of the per-branch figures shown in the snapshot.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const DEMO_STOCK = { qty: 112640, value: 3355000, low: 42, near: 35, exp: 8 };
+  const DEMO_MK_TARGET_PER_BRANCH_MONTH = 1200;
+  let PL = null, DB = null;
+  const S = { range: 'month', from: '', to: '', branch: '' };
+  const KINDS = [['OPD', '#0F766E'], ['IPD', '#2563EB'], ['ER', '#B45309'], ['Pharmacy', '#7C3AED']];
+  const tc = s => String(s || 'Unassigned').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/\bEcil\b/, 'ECIL').replace(/\bLb\b/, 'LB').replace(/\bRtc\b/, 'RTC');
+  const N = v => Math.round(v || 0).toLocaleString('en-IN');
+  const R = v => { v = v || 0; const a = Math.abs(v); return a >= 1e7 ? '₹' + (v / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? '₹' + (v / 1e5).toFixed(2) + ' L' : '₹' + N(v); };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const addD = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const fd = d => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+
+  const payKind = r => { const c = String(r.cmp || '').toUpperCase(), t = r.ctype;
+    if (/PMJAY|AYUSHMAN|PM-JAY/.test(c)) return 'PMJAY'; if (/AAROGYASRI|\bEHS\b|EHS-|CGHS|ESIC|ECHS|CMCHIS/.test(c) || t === 'Govt/Psu') return 'Government schemes'; if (/TPA/.test(c)) return 'TPA';
+    if (t === 'Insurance' || /INSURANCE|ASSURANCE|LOMBARD/.test(c)) return 'Insurance'; if (t === 'Corporate') return 'Corporate'; if (!c || c === 'GENERAL' || /CASH/.test(c) || !t) return 'Cash / general'; return 'Other' };
+  const payerOf = r => { const c = String(r.cmp || '').toUpperCase(), t = r.ctype;
+    if (/PMJAY|AYUSHMAN|PM-JAY|AAROGYASRI|\bEHS\b|EHS-|CGHS|ESIC|ECHS|CMCHIS|TPA|INSURANCE|ASSURANCE|LOMBARD/.test(c) || t === 'Govt/Psu' || t === 'Insurance' || t === 'Corporate') return 'Payer';
+    if (!c || c === 'GENERAL' || /CASH/.test(c) || !t) return 'Cash'; return 'Payer'; };
+  function build() {
+    const rows = PL.getBillRows() || [], st = PL.store || {};
+    const recs = [];
+    let anchor = '';
+    rows.forEach(r => {
+      if (r.st && r.st !== 'A') return;
+      if (/-CANCEL|-DELETED/i.test(r.type || '')) return;
+      const sign = /refund|return/i.test(r.type || '') ? -1 : 1;
+      const kind = r.tran === 'OPP' ? 'Pharmacy' : r.tran === 'IP' ? (/^ER/i.test(r.type || '') ? 'ER' : 'IPD') : 'OPD';
+      const ref = r.r1 && !/walk-?in/i.test(r.r1t || '') ? ((/internal|staff/i.test(r.r1t || '')) ? 1 : 2) : 0;
+      const cl = sign > 0 && (r.net || 0) > 0 && payerOf(r) !== 'Cash' ? ((r.tout || 0) <= 0.5 ? 'set' : (r.trcpt || 0) > 0 ? 'part' : 'pend') : '';
+      if (r.bdate > anchor) anchor = r.bdate;
+      recs.push({ d: r.bdate, b: tc(r.loc), k: kind, net: sign * Math.abs(r.net || 0), paid: sign * Math.abs(r.trcpt || r.paid || 0), amt: sign * Math.abs(r.amt || 0), out: r.tout || 0, pk: payKind(r), rt: r.r1t ? tc(r.r1t) : '', conc: sign > 0 ? (r.conc || 0) : 0, rf: sign < 0 ? Math.abs(r.net || 0) : 0, cl, u: r.umr, doc: r.doc, dept: r.dept, visit: kind === 'OPD' && /consult|op bill|op corporate/i.test(r.type || ''), ref });
+    });
+    const adm = (st.adm || []).map(a => ({ d: a.date, b: tc(a.loc), t: a.type }));
+    const dis = (st.disc || []).map(a => ({ d: a.ddate, b: tc(a.loc), stay: a.stay || 0 }));
+    const opd = []; (st.opdDays || []).forEach(o => Object.keys(o.locs || {}).forEach(l => opd.push({ d: o.date, b: tc(l), v: o.locs[l].visits || 0, n: o.locs[l].newReg || 0, o: o.locs[l].oldReg || 0 })));
+    const beds = (st.snapshots || []).filter(x => x.data && x.data.kpi && x.data.kpi.beds).map(x => { const k = x.data.kpi; return { d: x.asOf, beds: (k.beds || {}).today || 0, occ: (k.occBeds || {}).today || 0, maint: (k.maintBeds || {}).today || 0 } }).filter(x => x.beds > 0 && x.occ > 0).sort((a, b) => a.d < b.d ? -1 : 1);
+    const branches = Array.from(new Set(recs.map(r => r.b).concat(adm.map(a => a.b), dis.map(a => a.b)))).sort();
+    // Stock demo is split by each branch's share of all pharmacy sales so branch rows sum to the totals.
+    const ph = {}; recs.forEach(r => { if (r.k === 'Pharmacy') ph[r.b] = (ph[r.b] || 0) + r.net });
+    const tot = branches.reduce((s, b) => s + (ph[b] || 0), 0) || 1;
+    const split = total => { const raw = branches.map(b => (ph[b] || 0) / tot * total), out = raw.map(Math.floor); let left = total - out.reduce((a, b) => a + b, 0);
+      raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(x => { if (left-- > 0) out[x[1]]++ }); return out };
+    const q = split(DEMO_STOCK.qty), v = split(DEMO_STOCK.value), lo = split(DEMO_STOCK.low), ne = split(DEMO_STOCK.near), ex = split(DEMO_STOCK.exp);
+    const stock = {}; branches.forEach((b, i) => stock[b] = { qty: q[i], value: v[i], low: lo[i], near: ne[i], exp: ex[i] });
+    const sl = (st.snapshots || []).slice(-1)[0] || {}, mx = (a, k) => a.reduce((m, x) => x[k] > m ? x[k] : m, ''); const meta = { total: (sl.data || {}).total || null, months: st.months || [], savedAt: sl.savedAt || null, asOf: sl.asOf || '', opdLast: mx(opd, 'd'), admLast: mx(adm, 'd'), discLast: mx(dis, 'd') };
+    window.__SRIKARA_BRANCHES = branches; DB = { meta, recs, adm, dis, opd, beds, branches, stock, start: recs.reduce((m, r) => r.d < m ? r.d : m, '9999'), anchor: anchor || new Date().toISOString().slice(0, 10) };
+  }
+
+  function range() {
+    const A = DB.anchor;
+    const m = { today: [A, A], yesterday: [addD(A, -1), addD(A, -1)], week: [addD(A, -6), A], month: [A.slice(0, 7) + '-01', A], year: [A.slice(0, 4) + '-01-01', A] };
+    return S.range === 'custom' ? [S.from || A, S.to || A] : m[S.range];
+  }
+
+  function compute(from, to) {
+    const per = {}; DB.branches.forEach(b => per[b] = { b, rev: 0, coll: 0, bill: 0, out: 0, opd: new Set(), er: new Set(), adm: 0, dis: 0, stay: 0, pharm: 0, kind: { OPD: 0, IPD: 0, ER: 0, Pharmacy: 0 }, ref: new Set(), acq: new Set() });
+    const doc = {}, dept = {}, day = {}, rtm = {};
+    DB.recs.forEach(r => {
+      if (r.d < from || r.d > to) return;
+      const p = per[r.b]; if (!p) return;
+      p.rev += r.net; p.coll += r.paid; p.bill += r.amt; p.out += r.out; p.kind[r.k] += r.net;
+      if (r.k === 'Pharmacy') p.pharm += r.net;
+      if (r.visit && r.u) p.opd.add(r.u);
+      if (r.k === 'ER' && r.u) p.er.add(r.u);
+      if (r.ref && r.u) { p.ref.add(r.u); if (r.ref === 2) p.acq.add(r.u) }
+      if (S.branch && S.branch !== r.b) return;
+      day[r.d] = (day[r.d] || 0) + r.net;
+      if (r.ref && r.rt && r.u) (rtm[r.rt] = rtm[r.rt] || new Set()).add(r.u);
+      if (r.k !== 'Pharmacy') { if (r.doc) doc[r.doc] = (doc[r.doc] || 0) + r.net; if (r.dept) dept[r.dept] = (dept[r.dept] || 0) + r.net }
+    });
+    DB.adm.forEach(a => { if (a.d >= from && a.d <= to && per[a.b]) per[a.b].adm++ });
+    DB.dis.forEach(a => { if (a.d >= from && a.d <= to && per[a.b]) { per[a.b].dis++; per[a.b].stay += a.stay } });
+    const list = DB.branches.map(b => per[b]);
+    const sel = S.branch ? list.filter(p => p.b === S.branch) : list;
+    const sum = f => sel.reduce((s, p) => s + f(p), 0);
+    const T = { rev: sum(p => p.rev), coll: sum(p => p.coll), bill: sum(p => p.bill), out: sum(p => p.out), opd: sum(p => p.opd.size), er: sum(p => p.er.size), adm: sum(p => p.adm), dis: sum(p => p.dis), stay: sum(p => p.stay), pharm: sum(p => p.pharm), ref: sum(p => p.ref.size), acq: sum(p => p.acq.size), kind: { OPD: sum(p => p.kind.OPD), IPD: sum(p => p.kind.IPD), ER: sum(p => p.kind.ER), Pharmacy: sum(p => p.kind.Pharmacy) },
+      stock: sel.reduce((s, p) => { const k = DB.stock[p.b]; return { qty: s.qty + k.qty, value: s.value + k.value, low: s.low + k.low, near: s.near + k.near, exp: s.exp + k.exp } }, { qty: 0, value: 0, low: 0, near: 0, exp: 0 }) };
+    const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
+    return { docs: Object.entries(doc).filter(d => d[1] > 0).sort((a, b) => b[1] - a[1]), depts: Object.entries(dept).filter(d => d[1] > 0).sort((a, b) => b[1] - a[1]), rt: Object.fromEntries(Object.entries(rtm).map(([k, v]) => [k, v.size])), list, sel, T, topB: list.slice().sort((a, b) => b.rev - a.rev)[0], topDoc: top(doc), topDept: top(dept), day, days: Math.max(1, Math.round((new Date(to) - new Date(from)) / 864e5) + 1) };
+  }
+
+  const GO = { 'Total revenue': 't-revenue', 'Total collections': 't-revenue', 'OPD patients': 't-opd', 'IPD admissions': 't-adm', 'IPD discharges': 't-disc', 'ER patients': 't-er', 'Pharmacy sales': 't-phov', 'Total billing': 't-breg', 'Outstanding': 't-clar', 'Top branch': 't-brc', 'Top doctor': 't-pl', 'Top department': 't-pl', 'Avg length of stay': 't-disc', 'Revenue per patient': 't-revenue',
+    'Available stock qty': 't-phcs', 'Stock value': 't-phcs', 'Low stock items': 't-phcs', 'Near-expiry items': 't-phst', 'Patient referrals': 't-mkrec', 'Patients acquired': 't-mkacq', 'Target achievement': 't-mkexec',
+    'Total registrations': 't-reg', 'New patients': 't-reg', 'Follow-up patients': 't-reg', 'OPD to IPD conversion': 't-adm', 'Avg daily footfall': 't-opd', 'Admissions vs discharges': 't-adm',
+    'Total beds': 't-bdov', 'Occupied beds': 't-bdov', 'Available beds': 't-bdov', 'Bed occupancy': 't-bdov', 'Total claims': 't-clov', 'Approved / settled': 't-clrec', 'Pending claims': 't-clrec', 'Rejected claims': 't-clrec', 'Claim amount': 't-clpy', 'Claim outstanding': 't-clar',
+    'Total equipment': 't-eqov', 'Active equipment': 't-eqov', 'Under maintenance': 't-eqov', 'Equipment utilization': 't-eqov', 'Upcoming maintenance': 't-eqov',
+    'Gross revenue': 't-revenue', 'Net revenue': 't-revenue', 'Discounts': 't-breg', 'Refunds': 't-breg', 'Collection efficiency': 't-clar' };
+  const kpi = (l, v, s, c) => { const g = GO[l]; return `<div class="ms-k${c ? ' ' + c : ''}${g ? ' go' : ''}"${g ? ` data-go="${g}" tabindex="0" role="link" title="Open detailed section"` : ''}><span>${l}</span><b>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`; };
+  const demo = '<i class="ms-demo">DEMO DATA</i>';
+
+  function trend(day, from, to) {
+    const ds = []; for (let d = from; d <= to && ds.length < 400; d = addD(d, 1)) ds.push(d);
+    const vals = ds.map(d => Math.max(0, day[d] || 0)), max = Math.max(1, ...vals);
+    if (ds.length < 2) return '<div class="ms-empty">Select 2 or more days to see the daily trend.</div>';
+    const pts = vals.map((v, i) => [(i / (ds.length - 1)) * 600, 150 - (v / max) * 130]);
+    const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    return `<svg viewBox="0 0 600 175" preserveAspectRatio="none" class="ms-svg" role="img" aria-label="Daily revenue"><polygon points="0,150 ${line} 600,150" fill="rgba(15,118,110,.12)"/><polyline points="${line}" fill="none" stroke="#0F766E" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="ms-axis"><span>${fd(ds[0])}</span><span>Peak ${R(max)}/day</span><span>${fd(ds[ds.length - 1])}</span></div>`;
+  }
+
+
+  /* ---- Group-level sections (patient flow, beds, claims, equipment, finance, alerts, ranking) ---- */
+  const EQ = () => (window.__EQ || []).map(e => [e.name, e.branch, e.status, e.util, Math.round((Date.parse(e.nextMaint) - Date.parse(DB.anchor)) / 864e5)]);
+  const NA = '<span class="ms-na" title="Not recorded in the source data">Not recorded</span>';
+  const pct = (a, b) => b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
+  const apport = (w, total) => { const t = w.reduce((a, b) => a + b, 0) || 1, f = w.map(x => Math.floor(x * total / t)); let left = total - f.reduce((a, b) => a + b, 0); w.map((x, i) => [x * total / t - f[i], i]).sort((a, b) => b[0] - a[0]).forEach(z => { if (left-- > 0) f[z[1]]++ }); return f };
+
+  function extra(from, to, C) {
+    const eTo = to > DB.anchor ? DB.anchor : to, days = Math.max(1, Math.round((new Date(eTo) - new Date(from)) / 864e5) + 1), pf = addD(from, -days), pt = addD(from, -1), sel = b => !S.branch || S.branch === b, canCmp = from <= eTo && pf >= DB.start;
+    const F = { gross: 0, disc: 0, ref: 0 }, CL = { n: 0, set: 0, part: 0, pend: 0, amt: 0, out: 0 }, prev = {}; DB.branches.forEach(b => prev[b] = 0);
+    DB.recs.forEach(r => {
+      if (r.d >= pf && r.d <= pt) prev[r.b] += r.net;
+      if (r.d < from || r.d > to || !sel(r.b)) return;
+      if (r.amt > 0) F.gross += r.amt; F.disc += r.conc; F.ref += r.rf;
+      if (r.cl) { CL.n++; CL[r.cl]++; CL.amt += r.net; CL.out += r.out }
+    });
+    const vis = {}, dset = new Set(); let nw = 0, old = 0; DB.branches.forEach(b => vis[b] = 0);
+    DB.opd.forEach(o => { if (o.d < from || o.d > to) return; vis[o.b] = (vis[o.b] || 0) + o.v; if (!sel(o.b)) return; nw += o.n; old += o.o; dset.add(o.d) });
+    const hasOpd = dset.size > 0, visits = nw + old;
+    const conv = DB.adm.filter(a => a.d >= from && a.d <= to && sel(a.b) && a.t === 'OPD').length;
+    // Beds: hospital totals come from the management-report census; branch split is DEMO (no bed master).
+    const bs = DB.beds.filter(x => x.d >= from && x.d <= to), last = DB.beds.filter(x => x.d <= to).pop() || DB.beds[DB.beds.length - 1];
+    const cen = bs.length ? { beds: bs[bs.length - 1].beds, occ: bs.reduce((a, x) => a + x.occ, 0) / bs.length, maint: bs[bs.length - 1].maint } : last ? { beds: last.beds, occ: last.occ, maint: last.maint } : null;
+    const live = !!bs.length;
+    const w28 = addD(to, -27), stays = {}, dem = {};
+    DB.dis.forEach(x => { (stays[x.b] = stays[x.b] || []).push(x.stay) });
+    const gAl = (DB.dis.reduce((a, x) => a + x.stay, 0) / Math.max(1, DB.dis.length)) || 3;
+    DB.branches.forEach(b => { const st = stays[b] || [], al = st.length >= 5 ? st.reduce((a, x) => a + x, 0) / st.length : gAl; dem[b] = DB.adm.filter(a => a.b === b && a.d >= w28 && a.d <= to).length / 28 * al });
+    const admAll = DB.branches.map(b => DB.adm.filter(a => a.b === b).length + 1);
+    const dT = DB.branches.reduce((a, b) => a + dem[b], 0) || 1, aT = admAll.reduce((a, b) => a + b, 0) || 1,
+      bedsB = cen ? apport(DB.branches.map((b, i) => (dem[b] / dT * .5 + admAll[i] / aT * .5) * 1e6), cen.beds) : DB.branches.map(() => 0);
+    const B = {}; DB.branches.forEach((b, i) => { const occ = cen ? cen.occ * dem[b] / dT : 0; B[b] = { beds: bedsB[i], occ, pct: bedsB[i] ? Math.min(100, occ / bedsB[i] * 100) : null } });
+    const bsel = cen ? (S.branch ? { beds: B[S.branch].beds, occ: B[S.branch].occ, maint: Math.round(cen.maint * B[S.branch].beds / cen.beds) } : cen) : null;
+    const eq = EQ().filter(e => sel(e[1])), eqOn = eq.filter(e => e[2] === 'Active');
+    const grow = DB.branches.map(b => { const cur = C.list.find(p => p.b === b).rev, pr = prev[b]; return { b, cur, pr, g: canCmp && pr > 0 ? (cur - pr) / pr * 100 : null } });
+    return { F, CL, vis, nw, old, visits, hasOpd, nDays: dset.size, conv, cen, live, bsel, B, eq, eqOn, grow, days };
+  }
+
+  function sections2(from, to, C) {
+    const T = C.T, X = extra(from, to, C), { F, CL } = X, V = tvaData(from, to, C, X);
+    const go = (l, v, s, c) => kpi(l, v, s, c);
+    const bar = (parts) => `<div class="ms-mix">${parts.map(p => `<span title="${p[2]}" style="width:${p[0]}%;background:${p[1]}"></span>`).join('')}</div>`;
+    const flow = `<h3 class="ms-h">Patient flow overview</h3><div class="ms-grid g5">${
+      go('Total registrations', X.hasOpd ? N(X.visits) : NA, X.hasOpd ? 'OPD registrations · ' + X.nDays + ' days on file' : 'no OPD days in range') +
+      go('New patients', X.hasOpd ? N(X.nw) : NA, X.hasOpd ? pct(X.nw, X.visits) + ' of registrations' : '') +
+      go('Follow-up patients', X.hasOpd ? N(X.old) : NA, X.hasOpd ? pct(X.old, X.visits) + ' returning' : '') +
+      go('OPD to IPD conversion', X.hasOpd ? pct(X.conv, X.visits) : NA, N(X.conv) + ' admissions from OPD') +
+      go('Avg daily footfall', X.hasOpd ? N(X.visits / X.nDays) : NA, 'OPD patients per day')}</div>
+      <div class="ms-card ms-slim"><h4>Admissions vs discharges</h4>${bar([[T.adm / Math.max(1, T.adm + T.dis) * 100, '#2563EB', 'Admissions'], [T.dis / Math.max(1, T.adm + T.dis) * 100, '#0F766E', 'Discharges']])}<div class="ms-leg"><div><i style="background:#2563EB"></i>Admissions<b>${N(T.adm)}</b></div><div><i style="background:#0F766E"></i>Discharges<b>${N(T.dis)}</b></div></div></div>`;
+
+    const b = X.bsel, occPct = b ? b.occ / b.beds * 100 : null;
+    const bedsHtml = `<h3 class="ms-h">Bed & hospital occupancy ${S.branch ? demo : ''}</h3>${b ? `<div class="ms-grid g5">${
+      go('Total beds', N(b.beds), S.branch ? 'branch share · ' : 'as on ' + fd(DB.beds[DB.beds.length - 1].d)) +
+      go('Occupied beds', N(b.occ), X.live ? 'average census in range' : 'latest census on file') +
+      go('Available beds', N(Math.max(0, b.beds - b.occ - b.maint)), 'total less occupied and maintenance') +
+      go('Bed occupancy', occPct.toFixed(1) + '%', occPct >= 85 ? 'high occupancy' : 'within normal range', occPct >= 85 ? 'warn' : 'hi')}${kpi('Under maintenance', N(b.maint), 'beds out of service')}</div>
+      <div class="ms-card ms-slim"><h4>Branch-wise bed utilization ${demo}</h4><p class="ms-note">Occupied beds are the hospital census split by each branch's recent admission load. Branch bed counts are DEMO DATA because the bed master is not recorded.</p><div class="ms-util">${DB.branches.map(x => { const v = X.B[x].pct; return `<div class="${S.branch === x ? 'sel' : ''}"><span>${esc(x)}</span><div class="ms-prog"><span style="width:${v || 0}%;${v >= 85 ? 'background:#DC2626' : ''}"></span></div><b>${v == null ? '—' : v.toFixed(0) + '%'}</b></div>` }).join('')}</div></div>` : `<div class="ms-card">${NA} Bed census is not on file.</div>`}`;
+
+    const claimsHtml = `<h3 class="ms-h">Claims & insurance overview</h3><div class="ms-grid g5">${
+      go('Total claims', N(CL.n), 'payer, TPA and scheme bills') + go('Approved / settled', N(CL.set), pct(CL.set, CL.n) + ' fully received') +
+      go('Pending claims', N(CL.pend), pct(CL.pend, CL.n) + ' nothing received', 'warn') + go('Rejected claims', NA, 'needs the claims / TPA module') +
+      go('Claim amount', R(CL.amt), 'net billed to payers')}${go('Claim outstanding', R(CL.out), N(CL.part) + ' part-received', 'warn')}</div>`;
+
+    const act = X.eqOn.length, mt = X.eq.filter(e => e[2] !== 'Active').length, up = X.eq.filter(e => e[2] === 'Active' && e[4] <= 30).length;
+    const ut = X.eqOn.length ? X.eqOn.reduce((a, e) => a + e[3], 0) / X.eqOn.length : null;
+    const eqHtml = `<h3 class="ms-h">Equipment & machinery overview ${demo}</h3>${X.eq.length ? `<div class="ms-grid g5">${
+      go('Total equipment', N(X.eq.length)) + go('Active equipment', N(act), pct(act, X.eq.length) + ' in service') + go('Under maintenance', N(mt), 'out of service', mt ? 'warn' : '') +
+      go('Equipment utilization', ut == null ? '—' : ut.toFixed(0) + '%', 'average of active machines') + go('Upcoming maintenance', N(up), 'due within 30 days', up ? 'warn' : '')}</div>` : `<div class="ms-card">${NA} No equipment is recorded for ${esc(S.branch)}. Equipment records exist for Nellore, RTC X Road and Lakdikapul.</div>`}`;
+
+    const eff = T.rev > 0 ? T.coll / T.rev * 100 : null, mxG = Math.max(F.gross, T.rev, 1);
+    const gr = X.grow.filter(x => x.g != null).sort((a, b) => b.g - a.g);
+    const finHtml = `<h3 class="ms-h">Financial performance</h3><div class="ms-grid g5">${
+      go('Total collections', R(T.coll), eff == null ? '' : eff.toFixed(1) + '% of net revenue') + go('Gross revenue', R(F.gross), 'before concessions') + go('Net revenue', R(T.rev), 'net of refunds', 'hi') + go('Discounts', R(F.disc), pct(F.disc, F.gross) + ' of gross') +
+      go('Refunds', R(F.ref), 'refund and return bills') + go('Collection efficiency', eff == null ? '—' : eff.toFixed(1) + '%', 'collections ÷ net revenue', eff != null && eff < 60 ? 'warn' : 'hi')}${go('Outstanding', R(T.out), 'due on bills', 'warn')}</div>
+      <div class="ms-two"><div class="ms-card"><h4>Gross vs net revenue</h4><div class="ms-gn"><span>Gross</span><div><i style="width:${F.gross / mxG * 100}%;background:#94A3B8"></i></div><b>${R(F.gross)}</b></div><div class="ms-gn"><span>Net</span><div><i style="width:${Math.max(0, T.rev) / mxG * 100}%;background:#0F766E"></i></div><b>${R(T.rev)}</b></div></div>
+      <div class="ms-card"><h4>Branch revenue growth <small>vs previous ${X.days} day${X.days === 1 ? '' : 's'}</small></h4><div class="ms-chips">${gr.length ? gr.map(x => `<span class="${x.g >= 0 ? 'up' : 'dn'}">${esc(x.b)} <b>${x.g >= 0 ? '▲' : '▼'} ${Math.abs(x.g).toFixed(1)}%</b></span>`).join('') : '<em class="ms-note">The previous period is not fully on file, so no comparison is shown.</em>'}</div></div></div>`;
+
+    const A = [];
+    const dn = gr.filter(x => x.g <= -15).reverse();
+    dn.slice(0, 3).forEach(x => A.push(['high', `${x.b} revenue is down ${Math.abs(x.g).toFixed(0)}% against the previous period`, 't-brc']));
+    if (dn.length > 3) A.push(['med', `${dn.length - 3} more branches are down 15% or more; see the growth list above`, 't-brc']);
+    C.list.filter(p => p.rev > 0 && p.out >= 1e6 && p.out / p.rev >= .5).sort((a, b) => b.out - a.out).slice(0, 3).forEach(p => A.push(['high', `${p.b} has ${R(p.out)} outstanding (${Math.round(p.out / p.rev * 100)}% of its revenue)`, 't-clar']));
+    if (CL.n && CL.pend / CL.n >= .3) A.push(['med', `${N(CL.pend)} claims (${pct(CL.pend, CL.n)}) have nothing received; ${R(CL.out)} is outstanding`, 't-clrec']);
+    const stk = C.sel.length ? C.T.stock : null;
+    if (stk && stk.low > 0) A.push(['med', `${N(stk.low)} pharmacy items are low on stock (DEMO DATA)`, 't-phcs']);
+    if (stk && stk.near > 0) A.push(['med', `${N(stk.near)} medicines are near expiry (DEMO DATA)`, 't-phst']);
+    const hq = X.cen ? X.cen.occ / X.cen.beds * 100 : null;
+    if (hq != null) A.push([hq >= 85 ? 'high' : 'ok', hq >= 85 ? `Hospital bed occupancy is high at ${hq.toFixed(0)}%` : `Hospital bed occupancy ${hq.toFixed(0)}% is within the normal range`, 't-bdov']);
+    if (mt + up) A.push(['med', `${mt} machine${mt === 1 ? '' : 's'} under maintenance and ${up} due within 30 days (DEMO DATA)`, 't-eqov']);
+    suddenDecline().filter(d => !S.branch || d[0] === S.branch).slice(0, 3).forEach(d => A.push(['high', `${d[0]} revenue fell ${Math.abs(d[1]).toFixed(0)}% over the last 3 days against its prior 14-day average`, 't-brc']));
+    if (V) V.rows.filter(r => r.rev.pct != null && r.rev.pct < 90).sort((a, b) => a.rev.pct - b.rev.pct).slice(0, 3).forEach(r => A.push(['med', `${r.b} is at ${r.rev.pct.toFixed(0)}% of its revenue target (DEMO TARGET)`, 't-msbr']));
+    if (stk && stk.exp > 0) A.push(['high', `${N(stk.exp)} expired medicines are still in stock (DEMO DATA)`, 't-phst']);
+    const SEV = { high: 0, med: 1, ok: 2 }; A.sort((x, y) => SEV[x[0]] - SEV[y[0]]);
+    const alertHtml = `<h3 class="ms-h">Management alerts & highlights</h3><div class="ms-alerts">${A.length ? A.map(a => `<div class="ms-al ${a[0]} go" data-go="${a[2]}" tabindex="0" role="link"><i></i><span>${esc(a[1])}</span><em>View ›</em></div>`).join('') : '<div class="ms-al ok"><i></i><span>No alerts for the selected period and branch.</span></div>'}</div>`;
+
+    const rk = C.list.slice().sort((a, b) => b.rev - a.rev), mxR = Math.max(1, ...rk.map(x => x.rev));
+    const rankHtml = `<h3 class="ms-h">Branch performance ranking</h3><div class="ms-card ms-tw"><table class="ms-t"><thead><tr><th>#</th><th>Branch</th><th>Revenue</th><th>Collections</th><th>Patient footfall</th><th>IPD admissions</th><th>Pharmacy sales</th><th>Bed occupancy ${demo}</th></tr></thead><tbody>${rk.map((p, i) => `<tr class="${S.branch === p.b ? 'sel' : ''}"><td>${i + 1}</td><td>${esc(p.b)}</td><td><div class="ms-rb"><span style="width:${Math.max(0, p.rev) / mxR * 100}%"></span><b>${R(p.rev)}</b></div></td><td>${R(p.coll)}</td><td>${X.hasOpd ? N(X.vis[p.b] || 0) : '—'}</td><td>${N(p.adm)}</td><td>${R(p.pharm)}</td><td>${X.B[p.b].pct == null ? '—' : X.B[p.b].pct.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table></div>`;
+    return { flow, beds: bedsHtml, claims: claimsHtml, eq: eqHtml, fin: finHtml, alerts: alertHtml, rank: rankHtml, X, A, V };
+  }
+
+  const MSTABS = [['t-master', 'masterDashboard', 'Group Overview'], ['t-msfin', 'msfinDashboard', 'Revenue & Financials'], ['t-mspf', 'mspfDashboard', 'Patient Flow'], ['t-msdoc', 'msdocDashboard', 'Doctors & Departments'], ['t-msph', 'msphDashboard', 'Pharmacy Overview'], ['t-mscl', 'msclDashboard', 'Claims & Insurance'], ['t-msbed', 'msbedDashboard', 'Bed Management'], ['t-msmk', 'msmkDashboard', 'Marketing Performance'], ['t-mseq', 'mseqDashboard', 'Equipment & Machinery'], ['t-msbr', 'msbrDashboard', 'Branch Comparison'], ['t-msal', 'msalDashboard', 'Management Alerts']];
+  const hb = (items, fmt, color) => { if (!items.length) return '<div class="ms-empty">No data in the selected range.</div>'; const mx = Math.max(1, ...items.map(i => Math.max(0, i.v))); return `<div class="eqx-bars">${items.map(i => `<div><span>${esc(i.n)}</span><i><u style="width:${Math.max(0, i.v) / mx * 100}%;background:${color || '#0F766E'}"></u></i><b>${fmt(i.v)}</b></div>`).join('')}</div>` };
+  const mixCard = T => { const tm = Object.values(T.kind).reduce((a, b) => a + Math.max(0, b), 0) || 1; return `<div class="ms-card"><h4>Revenue contribution</h4><div class="ms-mix">${KINDS.map(k => `<span style="width:${Math.max(0, T.kind[k[0]]) / tm * 100}%;background:${k[1]}"></span>`).join('')}</div><div class="ms-leg">${KINDS.map(k => `<div><i style="background:${k[1]}"></i>${k[0]}<b>${Math.round(Math.max(0, T.kind[k[0]]) / tm * 100)}%</b><em>${R(T.kind[k[0]])}</em></div>`).join('')}</div></div>` };
+  const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ---- Management intelligence: targets, growth, collections, rankings, summary, data freshness ---- */
+  const card = (t, b) => `<div class="ms-card"><h4>${t}</h4>${b}</div>`;
+  const UPLIFT = { rev: 1.08, pharm: 1.08, adm: 1.05, vis: 1.05 };
+  const demoT = '<i class="ms-demo">DEMO TARGET</i>';
+  const chip = (a, ok) => `<span class="pf-v ${ok === 1 ? 'ok' : ok === 0 ? 'wl' : 'rn'}">${a}</span>`;
+  const dim = ym => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUTCDate();
+  const pmonth = ym => { const d = new Date(ym + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7) };
+
+  function baseline() {
+    if (DB.base !== undefined) return DB.base;
+    const bm = pmonth(DB.anchor.slice(0, 7)), first = bm + '-01', days = dim(bm), last = bm + '-' + String(days).padStart(2, '0');
+    if (first < DB.start) return DB.base = null;
+    const B = {}; DB.branches.forEach(b => B[b] = { rev: 0, pharm: 0, adm: 0, vis: 0 });
+    DB.recs.forEach(r => { if (r.d >= first && r.d <= last && B[r.b]) { B[r.b].rev += r.net; if (r.k === 'Pharmacy') B[r.b].pharm += r.net } });
+    DB.adm.forEach(a => { if (a.d >= first && a.d <= last && B[a.b]) B[a.b].adm++ });
+    DB.opd.forEach(o => { if (o.d >= first && o.d <= last && B[o.b]) B[o.b].vis += o.v });
+    return DB.base = { bm, days, B };
+  }
+  function tvaData(from, to, C, X) {
+    const base = baseline(); if (!base || from > DB.anchor) return null;
+    const eTo = to > DB.anchor ? DB.anchor : to, eD = Math.max(1, Math.round((new Date(eTo) - new Date(from)) / 864e5) + 1);
+    const rows = C.sel.map(p => { const B = base.B[p.b], r = { b: p.b }; [['rev', p.rev], ['pharm', p.pharm], ['adm', p.adm], ['vis', X.vis[p.b] || 0]].forEach(([k, a]) => { const t = B[k] / base.days * UPLIFT[k] * eD; r[k] = { t, a, pct: t > 0 ? a / t * 100 : null, rem: Math.max(0, t - a) } }); return r });
+    const tot = {}; ['rev', 'pharm', 'adm', 'vis'].forEach(k => { const t = rows.reduce((s, r) => s + r[k].t, 0), a = rows.reduce((s, r) => s + r[k].a, 0); tot[k] = { t, a, pct: t > 0 ? a / t * 100 : null, rem: Math.max(0, t - a) } });
+    return { rows, tot, base, eD };
+  }
+  const tvaNote = V => `<p class="ms-note">${demoT} Targets are the ${MN[+V.base.bm.slice(5) - 1]} ${V.base.bm.slice(0, 4)} daily average × ${UPLIFT.rev} (revenue, pharmacy) or × ${UPLIFT.adm} (patients), prorated for ${V.eD} day${V.eD === 1 ? '' : 's'}. No target file is on record.</p>`;
+  const stat = p => p == null ? NA : p >= 100 ? chip('Achieved', 1) : p >= 90 ? chip('On track', 0) : chip('Below target', 2);
+
+  function suddenDecline() {
+    const A = DB.anchor, a0 = addD(A, -2), p0 = addD(A, -16), p1 = addD(A, -3), res = [];
+    if (p0 < DB.start) return res;
+    const cur = {}, prev = {}; DB.recs.forEach(r => { if (r.d >= a0 && r.d <= A) cur[r.b] = (cur[r.b] || 0) + r.net; else if (r.d >= p0 && r.d <= p1) prev[r.b] = (prev[r.b] || 0) + r.net });
+    DB.branches.forEach(b => { const c = (cur[b] || 0) / 3, p = (prev[b] || 0) / 14; if (p > 50000 && (c - p) / p <= -.3) res.push([b, (c - p) / p * 100]) });
+    return res.sort((x, y) => x[1] - y[1]);
+  }
+
+  function intel(from, to, C, Z) {
+    const X = Z.X, T = C.T, V = Z.V, o = {}, sn = DB.meta;
+    // --- targets
+    o.tvaRev = V ? `<h3 class="ms-h">Target vs achievement ${demoT}</h3><div class="ms-grid g5">${kpi('Revenue target', R(V.tot.rev.t), 'for the period') + kpi('Actual revenue', R(V.tot.rev.a), pct(V.tot.rev.a, V.tot.rev.t) + ' of target', V.tot.rev.pct < 90 ? 'warn' : 'hi') + kpi('Remaining to achieve', R(V.tot.rev.rem), 'revenue') + kpi('Pharmacy target', R(V.tot.pharm.t), 'actual ' + R(V.tot.pharm.a)) + kpi('Pharmacy achievement', V.tot.pharm.pct == null ? '—' : V.tot.pharm.pct.toFixed(1) + '%', R(V.tot.pharm.rem) + ' remaining')}</div>${tvaNote(V)}` : `<h3 class="ms-h">Target vs achievement</h3><div class="ms-card">${NA} A target baseline needs one complete earlier month on file.</div>`;
+    o.tvaPat = V ? `<h3 class="ms-h">OPD & IPD targets ${demoT}</h3><div class="ms-grid g5">${kpi('OPD visit target', N(V.tot.vis.t), 'actual ' + N(V.tot.vis.a)) + kpi('OPD achievement', V.tot.vis.pct == null ? '—' : V.tot.vis.pct.toFixed(1) + '%', N(V.tot.vis.rem) + ' remaining', V.tot.vis.pct < 90 ? 'warn' : 'hi') + kpi('IPD admission target', N(V.tot.adm.t), 'actual ' + N(V.tot.adm.a)) + kpi('IPD achievement', V.tot.adm.pct == null ? '—' : V.tot.adm.pct.toFixed(1) + '%', N(V.tot.adm.rem) + ' remaining', V.tot.adm.pct < 90 ? 'warn' : 'hi')}</div>${tvaNote(V)}` : '';
+    // --- growth
+    const tt = DB.meta.total, months = (DB.meta.months || []).filter(m => m.final).sort((a, b) => a.month < b.month ? -1 : 1), gp = (a, b) => b > 0 ? (a - b) / b * 100 : null, gk = (l, v, s, c) => kpi(l, v == null ? NA : (v >= 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(1) + '%', s, c);
+    const mom = months.length >= 2 ? gp(months[months.length - 1].total, months[months.length - 2].total) : null;
+    const pf = addD(from, -Math.max(1, Math.round((new Date(to > DB.anchor ? DB.anchor : to) - new Date(from)) / 864e5) + 1)), fo = DB.opd.some(x => x.d <= addD(from, -1) && x.d >= pf);
+    let pv = 0; DB.opd.forEach(x => { if (x.d >= pf && x.d < from && (!S.branch || x.b === S.branch)) pv += x.v });
+    const foot = fo && pv > 0 ? gp(X.visits, pv) : null;
+    const gTot = X.grow.reduce((a, g) => ({ c: a.c + g.cur, p: a.p + g.pr }), { c: 0, p: 0 }), pop = X.grow.some(g => g.g != null) ? gp(gTot.c, gTot.p) : null;
+    const a0 = DB.anchor.slice(0, 7) + '-01', ela = +DB.anchor.slice(8), mtdB = DB.recs.reduce((s, r) => r.d >= a0 && (!S.branch || r.b === S.branch) ? s + r.net : s, 0), fc = mtdB / ela * dim(DB.anchor.slice(0, 7)), bs = baseline(), lm = bs ? C.sel.reduce((s, p) => s + bs.B[p.b].rev, 0) : null;
+    o.growth = `<h3 class="ms-h">Growth & trend analysis</h3><div class="ms-grid g5">${gk('Period-over-period revenue', pop, 'vs previous ' + X.days + ' days · bill register') + gk('Month-over-month', mom, months.length >= 2 ? MN[+months[months.length - 1].month.slice(5) - 1] + ' vs ' + MN[+months[months.length - 2].month.slice(5) - 1] + ' · hospital-wide report' : 'needs two complete months') +
+      gk('MTD vs last year', tt && tt.lymtd ? gp(tt.mtd, tt.lymtd) : null, 'hospital-wide report', '') + gk('YTD vs last year', tt && tt.lyytd ? gp(tt.ytd, tt.lyytd) : null, 'hospital-wide report', 'hi') + gk('Patient footfall growth', foot, foot == null ? 'previous period not on file' : 'OPD visits vs previous ' + X.days + ' days')}</div>
+      <div class="ms-two"><div class="ms-card"><h4>Monthly performance <small>hospital-wide management report</small></h4>${hb((DB.meta.months || []).slice().sort((a, b) => a.month < b.month ? -1 : 1).map(m => ({ n: MN[+m.month.slice(5) - 1] + ' ' + m.month.slice(0, 4) + (m.final ? '' : ' (to ' + m.days + 'd)'), v: m.total })), R, '#2563EB')}</div>
+      <div class="ms-card"><h4>Revenue forecast <span class="ms-demo">ESTIMATED</span></h4><div class="ms-grid g3s" style="margin-top:6px">${kpi('Month-end estimate', R(fc), MN[+DB.anchor.slice(5, 7) - 1] + ' run-rate · ' + ela + ' of ' + dim(DB.anchor.slice(0, 7)) + ' days') + kpi('Month to date', R(mtdB), 'actual bills') + kpi('vs ' + (bs ? MN[+bs.bm.slice(5) - 1] : 'last month'), lm ? gk2(gp(fc, lm)) : '—', lm ? 'actual ' + R(lm) : 'not on file')}</div><p class="ms-note">Estimate = month-to-date revenue ÷ days elapsed × days in month, for the selected branch scope. It is a projection, not an actual figure.</p></div></div>`;
+    // --- revenue & collection insights
+    const mx = {}; DB.recs.forEach(r => { if (S.branch && S.branch !== r.b) return; const k = r.d.slice(0, 7); (mx[k] = mx[k] || { g: 0, c: 0, f: 0 }); mx[k].g += Math.max(0, r.amt); mx[k].c += r.conc; mx[k].f += r.rf });
+    const pk = {}; DB.recs.forEach(r => { if (r.d < from || r.d > to || (S.branch && S.branch !== r.b)) return; pk[r.pk] = (pk[r.pk] || 0) + r.net });
+    const MODE = [['UPI', .34], ['Cash', .28], ['Card', .22], ['Net banking / NEFT', .11], ['Cheque', .05]], eff = T.rev > 0 ? T.coll / T.rev * 100 : null;
+    o.collect = `<h3 class="ms-h">Revenue & collection insights</h3><div class="ms-grid g5">${kpi('Revenue', R(T.rev), 'net') + kpi('Collections', R(T.coll), eff == null ? '' : eff.toFixed(1) + '% efficiency', 'hi') + kpi('Revenue–collection gap', R(T.rev - T.coll), 'billed but not collected', 'warn') + kpi('Outstanding', R(T.out), 'due on bills', 'warn')}</div>
+      <div class="ms-two"><div class="ms-card"><h4>Branch-wise outstanding amount</h4>${hb(C.list.slice().sort((a, b) => b.out - a.out).map(p => ({ n: p.b, v: p.out })), R, '#B45309')}</div>
+      <div class="ms-card"><h4>Payer mix <small>actual · by net revenue</small></h4>${hb(Object.entries(pk).sort((a, b) => b[1] - a[1]).map(x => ({ n: x[0], v: x[1] })), R, '#0F766E')}<h4 style="margin-top:16px">Payment mode ${demo}</h4><p class="ms-note">Payment mode (cash, UPI, card) is not recorded in the bill register. Sample split of collections:</p>${hb(MODE.map(m => ({ n: m[0], v: T.coll * m[1] })), R, '#7C3AED')}</div></div>
+      <div class="ms-card ms-tw" style="margin-top:12px"><table class="ms-t"><thead><tr><th>Month</th><th>Discounts</th><th>Refunds</th><th>Discount % of gross</th></tr></thead><tbody>${Object.keys(mx).sort().map(k => `<tr><td>${MN[+k.slice(5) - 1]} ${k.slice(0, 4)}${k === DB.anchor.slice(0, 7) ? ' (partial)' : ''}</td><td>${R(mx[k].c)}</td><td>${R(mx[k].f)}</td><td>${pct(mx[k].c, mx[k].g)}</td></tr>`).join('')}</tbody></table></div>`;
+    // --- top & bottom
+    const rk = C.list.slice().sort((a, b) => b.rev - a.rev), gr = X.grow.filter(g => g.g != null).sort((a, b) => b.g - a.g), dp = {};
+    DB.recs.forEach(r => { if (r.visit && r.u && r.dept && r.d >= from && r.d <= to && (!S.branch || r.b === S.branch)) (dp[r.dept] = dp[r.dept] || new Set()).add(r.u) });
+    const lst = (items, fmt) => `<ol class="ms-rank">${items.map(i => `<li><span>${esc(i.n)}</span><b>${fmt(i.v)}</b></li>`).join('') || '<li class="ms-note">No data</li>'}</ol>`;
+    const below = V ? V.rows.filter(r => r.rev.pct != null && r.rev.pct < 90).sort((a, b) => a.rev.pct - b.rev.pct) : [];
+    o.top = `<h3 class="ms-h">Top & bottom performers</h3><div class="ms-grid g3x">${card('Top 3 revenue branches', lst(rk.slice(0, 3).map(p => ({ n: p.b, v: p.rev })), R))}${card('Lowest performing branches', lst(rk.slice(-3).reverse().map(p => ({ n: p.b, v: p.rev })), R))}${card('Highest revenue growth', gr.length ? lst(gr.slice(0, 1).map(g => ({ n: g.b, v: g.g })), v => '▲ ' + v.toFixed(1) + '%') : '<div class="ms-note">Previous period not fully on file.</div>')}${card('Top revenue generating doctors', lst(C.docs.slice(0, 5).map(d => ({ n: tc(d[0]), v: d[1] })), R))}${card('Highest footfall departments', lst(Object.entries(dp).map(([k, v]) => ({ n: tc(k), v: v.size })).sort((a, b) => b.v - a.v).slice(0, 5), N))}${card('Branches below target ' + demoT, V ? lst(below.slice(0, 5).map(r => ({ n: r.b, v: r.rev.pct })), v => v.toFixed(0) + '%') : '<div class="ms-note">No target baseline.</div>')}</div>`;
+    o.tvaBr = V ? `<h3 class="ms-h">Branch-wise target achievement ${demoT}</h3><div class="ms-card ms-tw"><table class="ms-t"><thead><tr><th>Branch</th><th>Revenue target</th><th>Actual</th><th>Achievement</th><th>Remaining</th><th>Status</th></tr></thead><tbody>${V.rows.slice().sort((a, b) => (b.rev.pct || 0) - (a.rev.pct || 0)).map(r => `<tr class="${S.branch === r.b ? 'sel' : ''}"><td>${esc(r.b)}</td><td>${R(r.rev.t)}</td><td>${R(r.rev.a)}</td><td>${r.rev.pct == null ? '—' : r.rev.pct.toFixed(1) + '%'}</td><td>${R(r.rev.rem)}</td><td>${stat(r.rev.pct)}</td></tr>`).join('')}</tbody></table></div>` : '';
+    // --- executive summary
+    const L = [], bl = rk.filter(p => p.rev > 0), hi = Z.A.filter(a => a[0] === 'high');
+    L.push([`Net revenue is <b>${R(T.rev)}</b> for ${fd(from)} – ${fd(to)}; collections are <b>${R(T.coll)}</b>${eff == null ? '' : ' (' + eff.toFixed(1) + '% of revenue)'} and <b>${R(T.out)}</b> is outstanding.`, 't-master']);
+    if (V) L.push([`Revenue stands at <b>${V.tot.rev.pct.toFixed(1)}%</b> of the sample target, with ${R(V.tot.rev.rem)} still to achieve (${demoT}).`, 't-msbr']);
+    if (tt && tt.lymtd) L.push([`Hospital-wide month-to-date revenue is <b>${gp(tt.mtd, tt.lymtd) >= 0 ? 'up' : 'down'} ${Math.abs(gp(tt.mtd, tt.lymtd)).toFixed(1)}%</b> against last year and year-to-date is <b>${gp(tt.ytd, tt.lyytd) >= 0 ? 'up' : 'down'} ${Math.abs(gp(tt.ytd, tt.lyytd)).toFixed(1)}%</b> (management report).`, 't-msfin']);
+    if (bl.length > 1) L.push([`<b>${esc(bl[0].b)}</b> leads with ${R(bl[0].rev)}; <b>${esc(bl[bl.length - 1].b)}</b> is lowest at ${R(bl[bl.length - 1].rev)}.`, 't-msbr']);
+    if (gr.length > 1) L.push([`Largest improvement: <b>${esc(gr[0].b)}</b> (▲ ${gr[0].g.toFixed(0)}%); largest decline: <b>${esc(gr[gr.length - 1].b)}</b> (${gr[gr.length - 1].g >= 0 ? '▲' : '▼'} ${Math.abs(gr[gr.length - 1].g).toFixed(0)}%), against the previous ${X.days} days.`, 't-msfin']);
+    if (X.CL.n) L.push([`<b>${pct(X.CL.pend, X.CL.n)}</b> of ${N(X.CL.n)} payer claims have nothing received; claim outstanding is ${R(X.CL.out)}.`, 't-mscl']);
+    const att = Array.from(new Set(below.map(r => r.b).concat(gr.filter(g => g.g <= -15).map(g => g.b)))).slice(0, 6);
+    if (att.length) L.push([`Branches needing management attention (below target or declining): <b>${att.map(esc).join(', ')}</b>.`, 't-msbr']);
+    L.push([hi.length ? `<b>${hi.length}</b> high-priority alert${hi.length === 1 ? '' : 's'} are open: ${hi.slice(0, 3).map(a => esc(a[1])).join('; ')}.` : 'No high-priority alerts are open.', 't-msal']);
+    o.exec = `<div class="ms-card ms-exec"><h4>Executive summary <small>generated from the figures on this dashboard</small></h4><ul>${L.map(l => `<li class="go" data-go="${l[1]}" tabindex="0" role="link">${l[0]}</li>`).join('')}</ul></div>`;
+    // --- data freshness & reliability
+    const row = (m, src, last, st) => `<tr><td>${m}</td><td>${src}</td><td>${last}</td><td>${st}</td></tr>`, live = chip('Actual', 1), dm = chip('DEMO DATA', 0), nr = chip('Not recorded', 2);
+    const sv = sn.savedAt ? new Date(sn.savedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+    o.fresh = `<h3 class="ms-h">Data freshness & reliability</h3><div class="ms-card"><div class="ms-grid g3s">${kpi('Latest report update', sv, 'management report saved') + kpi('Reporting period', fd(from) + ' – ' + fd(to), C.sel.length + ' branch' + (C.sel.length === 1 ? '' : 'es')) + kpi('Latest bill date', fd(DB.anchor), 'bill register')}</div><div class="ms-tw" style="margin-top:12px"><table class="ms-t ms-left"><thead><tr><th>Module</th><th>Source</th><th>Latest data</th><th>Status</th></tr></thead><tbody>${[
+      row('Revenue, billing, collections, outstanding', 'Bill register', fd(DB.anchor), live), row('OPD registrations and footfall', 'OPD daily reports', DB.meta.opdLast ? fd(DB.meta.opdLast) : '—', live), row('IPD admissions', 'Admission register', DB.meta.admLast ? fd(DB.meta.admLast) : '—', live), row('IPD discharges and ALOS', 'Discharge register', DB.meta.discLast ? fd(DB.meta.discLast) : '—', live),
+      row('YoY and monthly trend', 'Management report (hospital-wide)', fd(sn.asOf), live), row('Claims', 'Derived from payer bills', fd(DB.anchor), live), row('Rejected claims', '—', '—', nr), row('Bed census', 'Management report (hospital-wide)', DB.beds.length ? fd(DB.beds[DB.beds.length - 1].d) : '—', live), row('Branch-wise bed counts', 'No bed master', '—', dm), row('Payment mode', 'Not in bill register', '—', nr),
+      row('Revenue, patient and pharmacy targets', 'Sample targets', '—', dm), row('Pharmacy stock and expiry', 'Sample inventory', '—', dm), row('Marketing target', 'Sample target', '—', dm), row('Equipment and maintenance', 'Sample dataset', '—', dm)].join('')}</tbody></table></div></div>`;
+    return o;
+  }
+  const gk2 = v => v == null ? '—' : (v >= 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(1) + '%';
+
+  function render() {
+    if (!DB) return;
+    const [from, to] = range(), C = compute(from, to), Z = sections2(from, to, C), I = intel(from, to, C, Z), X = Z.X, T = C.T, CL = X.CL;
+    const pats = T.opd + T.adm + T.er, alos = T.dis ? T.stay / T.dis : 0, presets = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 Days'], ['month', 'This Month'], ['year', 'This Year'], ['custom', 'Custom Range']];
+    const head = `<div class="ms-head"><div><h2>Srikara Hospitals · ${S.branch ? esc(S.branch) : 'All Branches'}</h2><p>${fd(from)} – ${fd(to)} · live data up to ${fd(DB.anchor)} · ${C.sel.length} branch${C.sel.length === 1 ? '' : 'es'} · figures marked ${demo} are sample data</p></div></div>
+    <div class="ms-bar"><div class="ms-seg">${presets.map(p => `<button type="button" data-r="${p[0]}" class="${S.range === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+      ${S.range === 'custom' ? `<label>From <input type="date" data-f="from" value="${from}"></label><label>To <input type="date" data-f="to" value="${to}"></label>` : ''}
+      <label>Branch <select data-f="branch"><option value="">All Branches</option>${DB.branches.map(b => `<option${b === S.branch ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></label></div>`;
+    const mkT = Math.round(DEMO_MK_TARGET_PER_BRANCH_MONTH * C.sel.length * C.days / 30), ach = mkT ? T.acq / mkT * 100 : 0;
+    const g = (cls, inner) => `<div class="ms-grid ${cls}">${inner}</div>`, two = (a, b) => `<div class="ms-two">${a}${b}</div>`, card = (t, b) => `<div class="ms-card"><h4>${t}</h4>${b}</div>`;
+    const mo = {}; DB.recs.forEach(r => { if (S.branch && S.branch !== r.b) return; const k = r.d.slice(0, 7); mo[k] = (mo[k] || 0) + r.net });
+    const monthly = Object.keys(mo).sort().map(k => ({ n: MN[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + (k === DB.anchor.slice(0, 7) ? ' (to ' + fd(DB.anchor).replace(/ \d{4}$/, '') + ')' : ''), v: mo[k] }));
+    const eqs = window.__EQ_SUMMARY ? window.__EQ_SUMMARY(S.branch) : null;
+    const tabs = {};
+    tabs['t-master'] = g('g9', kpi('Total revenue', R(T.rev), 'net of refunds', 'hi') + kpi('Total collections', R(T.coll), Math.round(T.coll / Math.max(1, T.rev) * 100) + '% of revenue') + kpi('Total billing', R(T.bill), 'gross before concession') + kpi('Outstanding', R(T.out), 'due on bills', 'warn') + kpi('OPD patients', N(T.opd), 'unique consultations') + kpi('IPD admissions', N(T.adm)) + kpi('IPD discharges', N(T.dis)) + kpi('ER patients', N(T.er), 'unique ER bills') + kpi('Pharmacy sales', R(T.pharm))) + two(mixCard(T), card('Daily revenue', trend(C.day, from, to)));
+    tabs['t-msfin'] = Z.fin + two(mixCard(T), card('Branch-wise revenue comparison', hb(C.list.slice().sort((a, b) => b.rev - a.rev).map(p => ({ n: p.b, v: p.rev })), R)));
+    tabs['t-mspf'] = Z.flow + g('g5', kpi('ER patients', N(T.er), 'unique ER bills')) + card('OPD footfall by branch', X.hasOpd ? hb(DB.branches.filter(b => !S.branch || b === S.branch).map(b => ({ n: b, v: X.vis[b] || 0 })).sort((a, b) => b.v - a.v), N, '#0F766E') : '<div class="ms-empty">No OPD days on file for this range.</div>');
+    tabs['t-msdoc'] = g('g5', kpi('Active doctors', N(C.docs.length), 'billing in range') + kpi('Top doctor', esc(C.topDoc ? tc(C.topDoc[0]) : '—'), C.topDoc ? R(C.topDoc[1]) : '') + kpi('Top department', esc(C.topDept ? tc(C.topDept[0]) : '—'), C.topDept ? R(C.topDept[1]) : '') + kpi('Revenue per patient', pats ? R(T.rev / pats) : '—', N(pats) + ' patients') + kpi('Avg length of stay', alos ? alos.toFixed(2) + ' days' : '—', N(T.dis) + ' discharges')) + two(card('Top performing doctors', hb(C.docs.slice(0, 8).map(d => ({ n: tc(d[0]), v: d[1] })), R)), card('Department-wise revenue', hb(C.depts.slice(0, 8).map(d => ({ n: tc(d[0]), v: d[1] })), R, '#2563EB')));
+    tabs['t-msph'] = g('g5s', kpi('Pharmacy sales', R(T.pharm), 'OP pharmacy billing') + kpi('Available stock qty', N(T.stock.qty), demo) + kpi('Stock value', R(T.stock.value), demo) + kpi('Low stock items', N(T.stock.low), demo, 'warn') + kpi('Near-expiry items', N(T.stock.near), demo, 'warn')) + card('Branch-wise pharmacy performance', `<div class="ms-tw"><table class="ms-t"><thead><tr><th>Branch</th><th>Pharmacy sales</th><th>Stock value ${demo}</th><th>Low stock ${demo}</th><th>Near expiry ${demo}</th></tr></thead><tbody>${C.list.slice().sort((a, b) => b.pharm - a.pharm).map(p => `<tr class="${S.branch === p.b ? 'sel' : ''}"><td>${esc(p.b)}</td><td>${R(p.pharm)}</td><td>${R(DB.stock[p.b].value)}</td><td>${N(DB.stock[p.b].low)}</td><td>${N(DB.stock[p.b].near)}</td></tr>`).join('')}</tbody></table></div>`);
+    const cm = Math.max(1, CL.n);
+    tabs['t-mscl'] = Z.claims + card('Claim status', `<div class="ms-mix">${[[CL.set, '#059669'], [CL.part, '#F59E0B'], [CL.pend, '#DC2626']].map(x => `<span style="width:${x[0] / cm * 100}%;background:${x[1]}"></span>`).join('')}</div><div class="ms-leg" style="grid-template-columns:repeat(3,1fr)"><div><i style="background:#059669"></i>Settled<b>${N(CL.set)}</b></div><div><i style="background:#F59E0B"></i>Part-received<b>${N(CL.part)}</b></div><div><i style="background:#DC2626"></i>Pending<b>${N(CL.pend)}</b></div></div>`);
+    tabs['t-msbed'] = Z.beds;
+    const rts = Object.entries(C.rt).sort((a, b) => b[1] - a[1]);
+    tabs['t-msmk'] = g('g3s', kpi('Patient referrals', N(T.ref), 'unique referred patients') + kpi('Patients acquired', N(T.acq), 'external referral sources') + kpi('Target achievement', ach.toFixed(1) + '%', N(T.acq) + ' of ' + N(mkT) + ' ' + demo)) + `<div class="ms-prog" style="margin:12px 0"><span style="width:${Math.min(100, ach)}%"></span></div>` + two(card('Marketing-wise patient count', hb(rts.map(x => ({ n: x[0], v: x[1] })), N, '#7C3AED')), card('Branch-wise marketing performance', `<div class="ms-tw"><table class="ms-t"><thead><tr><th>Branch</th><th>Referrals</th><th>Acquired</th><th>Target ${demo}</th></tr></thead><tbody>${C.list.slice().sort((a, b) => b.acq.size - a.acq.size).map(p => { const t = Math.round(DEMO_MK_TARGET_PER_BRANCH_MONTH * C.days / 30); return `<tr class="${S.branch === p.b ? 'sel' : ''}"><td>${esc(p.b)}</td><td>${N(p.ref.size)}</td><td>${N(p.acq.size)}</td><td>${pct(p.acq.size, t)}</td></tr>` }).join('')}</tbody></table></div>`));
+    tabs['t-mseq'] = eqs ? g('g5', kpi('Total equipment', N(eqs.n), 'machines', '') + kpi('Total equipment investment', R(eqs.inv), 'purchase + installation') + kpi('Equipment revenue', R(eqs.rev), '12-month sample') + kpi('Operating & maintenance', R(eqs.exp), 'combined expenses') + kpi('Net operating return', R(eqs.net), 'revenue less expenses', 'hi')) + card('Investment recovery summary ' + demo, `<div class="ms-prog" style="height:14px"><span style="width:${Math.min(100, eqs.recovered / eqs.inv * 100)}%"></span></div><p class="ms-note" style="margin-top:8px"><b>${pct(eqs.recovered, eqs.inv)}</b> of investment recovered · ${R(eqs.inv - eqs.recovered)} remaining · ${eqs.done} of ${eqs.n} machines fully recovered. The equipment sample covers a full 12 months and is not filtered by the date range. Open Equipment & Machinery for detail.</p>`) : `<div class="ms-card">${NA} No equipment is recorded for ${esc(S.branch)}. Equipment records exist for Nellore, RTC X Road and Lakdikapul.</div>`;
+    const rk = C.list.slice().sort((a, b) => b.rev - a.rev);
+    tabs['t-msbr'] = `<div class="ms-card ms-tw"><table class="ms-t"><thead><tr><th>Branch</th><th>Total revenue</th><th>Collections</th><th>OPD patients</th><th>IPD admissions</th><th>ER patients</th><th>Pharmacy sales</th><th>Bed occupancy ${demo}</th><th>Outstanding</th></tr></thead><tbody>${rk.map(p => `<tr class="${S.branch === p.b ? 'sel' : ''}"><td>${esc(p.b)}</td><td>${R(p.rev)}</td><td>${R(p.coll)}</td><td>${N(p.opd.size)}</td><td>${N(p.adm)}</td><td>${N(p.er.size)}</td><td>${R(p.pharm)}</td><td>${X.B[p.b].pct == null ? '—' : X.B[p.b].pct.toFixed(0) + '%'}</td><td>${R(p.out)}</td></tr>`).join('')}</tbody><tfoot><tr><td>All branches</td><td>${R(rk.reduce((s, p) => s + p.rev, 0))}</td><td>${R(rk.reduce((s, p) => s + p.coll, 0))}</td><td>${N(rk.reduce((s, p) => s + p.opd.size, 0))}</td><td>${N(rk.reduce((s, p) => s + p.adm, 0))}</td><td>${N(rk.reduce((s, p) => s + p.er.size, 0))}</td><td>${R(rk.reduce((s, p) => s + p.pharm, 0))}</td><td>${X.cen ? (X.cen.occ / X.cen.beds * 100).toFixed(0) + '%' : '—'}</td><td>${R(rk.reduce((s, p) => s + p.out, 0))}</td></tr></tfoot></table></div>`;
+    const cnt = k => Z.A.filter(a => a[0] === k).length;
+    tabs['t-msal'] = g('g3s', kpi('High priority', N(cnt('high')), 'needs attention', cnt('high') ? 'warn' : '') + kpi('Watch', N(cnt('med')), 'review soon') + kpi('Normal', N(cnt('ok')), 'within range')) + Z.alerts;
+    tabs['t-master'] = I.exec + tabs['t-master'] + I.fresh;
+    tabs['t-msfin'] = Z.fin + I.tvaRev + I.growth + I.collect + tabs['t-msfin'].slice(Z.fin.length);
+    tabs['t-mspf'] = Z.flow + I.tvaPat + tabs['t-mspf'].slice(Z.flow.length);
+    tabs['t-msbr'] = tabs['t-msbr'] + I.tvaBr + I.top;
+    MSTABS.forEach(t => { const h = document.getElementById(t[1]); if (h) h.innerHTML = `<div class="ms-root">${head}<div class="ms-body">${tabs[t[0]]}</div></div>` });
+  }
+
+  const goTo = e => { const g = e.target.closest && e.target.closest('.ms-root [data-go]'); if (!g) return; const t = document.getElementById(g.dataset.go); if (t) { t.click(); window.scrollTo(0, 0) } };
+  document.addEventListener('click', goTo);
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest && e.target.closest('.ms-root [data-go]'); if (g) { e.preventDefault(); goTo(e) } } });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.ms-root [data-r]'); if (!b) return;
+    S.range = b.dataset.r; if (S.range === 'custom' && DB && !S.from) { S.from = addD(DB.anchor, -6); S.to = DB.anchor } render();
+  });
+  document.addEventListener('change', e => {
+    const f = e.target.closest && e.target.closest('.ms-root [data-f]'); if (!f) return;
+    S[f.dataset.f] = f.value; render();
+  });
+
+  const nav = document.querySelector('nav.tabs');
+  function sync() {
+    const b = nav && nav.querySelector('[aria-selected="true"]');
+    const kw = document.querySelector('.kpiwrap');
+    if (kw) kw.style.display = b && /^t-(phcs|master|ms[a-z]+)$/.test(b.id) ? 'none' : '';
+    if (b && /^t-(master|ms[a-z]+)$/.test(b.id) && DB) render();
+  }
+  if (nav) new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
+  const prev = window.__PRESCO_ENHANCER_READY; let landed = false;
+  window.__PRESCO_ENHANCER_READY = p => {
+    if (typeof prev === 'function') prev(p);
+    PL = p; build(); render();
+    if (!landed) { landed = true; let touched = false, n = 0; document.addEventListener('pointerdown', () => { touched = true }, { once: true, capture: true });
+      const iv = setInterval(() => { const cur = nav && nav.querySelector('[aria-selected="true"]'); const t = document.getElementById('t-master');
+        if (touched || !t || ++n > 30 || (cur && cur.id === 't-master')) return clearInterval(iv);
+        if (!cur || cur.id === 't-revenue' || cur.id === 't-league') t.click() }, 300) }
+    sync();
+  };
 })();

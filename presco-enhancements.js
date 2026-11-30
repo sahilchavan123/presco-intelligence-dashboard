@@ -2835,7 +2835,7 @@ function drawMk(pn){
     // --- executive summary
     const L = [], bl = rk.filter(p => p.rev > 0), hi = Z.A.filter(a => a[0] === 'high');
     L.push([`Net revenue is <b>${R(T.rev)}</b> for ${fd(from)} – ${fd(to)}; collections are <b>${R(T.coll)}</b>${eff == null ? '' : ' (' + eff.toFixed(1) + '% of revenue)'} and <b>${R(T.out)}</b> is outstanding.`, 't-master']);
-    if (V) L.push([`Revenue stands at <b>${V.tot.rev.pct.toFixed(1)}%</b> of the sample target, with ${R(V.tot.rev.rem)} still to achieve (${demoT}).`, 't-msbr']);
+    if (V) L.push([`Revenue stands at <b>${V.tot.rev.pct.toFixed(1)}%</b> of the sample target, with ${R(V.tot.rev.rem)} still to achieve ${demoT}`, 't-msbr']);
     if (tt && tt.lymtd) L.push([`Hospital-wide month-to-date revenue is <b>${gp(tt.mtd, tt.lymtd) >= 0 ? 'up' : 'down'} ${Math.abs(gp(tt.mtd, tt.lymtd)).toFixed(1)}%</b> against last year and year-to-date is <b>${gp(tt.ytd, tt.lyytd) >= 0 ? 'up' : 'down'} ${Math.abs(gp(tt.ytd, tt.lyytd)).toFixed(1)}%</b> (management report).`, 't-msfin']);
     if (bl.length > 1) L.push([`<b>${esc(bl[0].b)}</b> leads with ${R(bl[0].rev)}; <b>${esc(bl[bl.length - 1].b)}</b> is lowest at ${R(bl[bl.length - 1].rev)}.`, 't-msbr']);
     if (gr.length > 1) L.push([`Largest improvement: <b>${esc(gr[0].b)}</b> (▲ ${gr[0].g.toFixed(0)}%); largest decline: <b>${esc(gr[gr.length - 1].b)}</b> (${gr[gr.length - 1].g >= 0 ? '▲' : '▼'} ${Math.abs(gr[gr.length - 1].g).toFixed(0)}%), against the previous ${X.days} days.`, 't-msfin']);
@@ -2884,7 +2884,7 @@ function drawMk(pn){
     tabs['t-msbr'] = `<div class="ms-card ms-tw"><table class="ms-t"><thead><tr><th>Branch</th><th>Total revenue</th><th>Collections</th><th>OPD patients</th><th>IPD admissions</th><th>ER patients</th><th>Pharmacy sales</th><th>Bed occupancy ${demo}</th><th>Outstanding</th></tr></thead><tbody>${rk.map(p => `<tr class="${S.branch === p.b ? 'sel' : ''}"><td>${esc(p.b)}</td><td>${R(p.rev)}</td><td>${R(p.coll)}</td><td>${N(p.opd.size)}</td><td>${N(p.adm)}</td><td>${N(p.er.size)}</td><td>${R(p.pharm)}</td><td>${X.B[p.b].pct == null ? '—' : X.B[p.b].pct.toFixed(0) + '%'}</td><td>${R(p.out)}</td></tr>`).join('')}</tbody><tfoot><tr><td>All branches</td><td>${R(rk.reduce((s, p) => s + p.rev, 0))}</td><td>${R(rk.reduce((s, p) => s + p.coll, 0))}</td><td>${N(rk.reduce((s, p) => s + p.opd.size, 0))}</td><td>${N(rk.reduce((s, p) => s + p.adm, 0))}</td><td>${N(rk.reduce((s, p) => s + p.er.size, 0))}</td><td>${R(rk.reduce((s, p) => s + p.pharm, 0))}</td><td>${X.cen ? (X.cen.occ / X.cen.beds * 100).toFixed(0) + '%' : '—'}</td><td>${R(rk.reduce((s, p) => s + p.out, 0))}</td></tr></tfoot></table></div>`;
     const cnt = k => Z.A.filter(a => a[0] === k).length;
     tabs['t-msal'] = g('g3s', kpi('High priority', N(cnt('high')), 'needs attention', cnt('high') ? 'warn' : '') + kpi('Watch', N(cnt('med')), 'review soon') + kpi('Normal', N(cnt('ok')), 'within range')) + Z.alerts;
-    tabs['t-master'] = I.exec + tabs['t-master'] + I.fresh;
+    tabs['t-master'] = tabs['t-master'] + I.fresh + I.exec;
     tabs['t-msfin'] = Z.fin + I.tvaRev + I.growth + I.collect + tabs['t-msfin'].slice(Z.fin.length);
     tabs['t-mspf'] = Z.flow + I.tvaPat + tabs['t-mspf'].slice(Z.flow.length);
     tabs['t-msbr'] = tabs['t-msbr'] + I.tvaBr + I.top;
